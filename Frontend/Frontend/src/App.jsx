@@ -1,132 +1,98 @@
-// src/pages/Auth.jsx
-import { useState } from "react";
-import { motion } from "framer-motion";
-import logo from "./assets/logo.png";
+import React from 'react';
+import logo from './assets/logo.png';
+import  Navbar  from './components/Navbar';
+import Hero from './components/Hero';
+import Features from './components/Features';
+import HowItWorks from './components/HowItWorks';
+import Testimonials from './components/Testimonials';
+import CTA from './components/CTA'
+import Footer from './components/Footer';
 
-export default function Signup() {
-  const [isLogin, setIsLogin] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
 
-  // THEME CONFIG (same as App.jsx)
-  const baseTheme = darkMode
-    ? "dark bg-gradient-to-br from-gray-950 via-purple-900 to-black text-gray-100"
-    : "bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 text-gray-900";
-
-  const cardTheme =
-    "w-full max-w-md p-8 rounded-2xl shadow-2xl border backdrop-blur-xl transition " +
-    (darkMode
-      ? "bg-gray-900/70 border-gray-800"
-      : "bg-white/70 border-gray-200");
-
-  const buttonGradient = darkMode
-    ? "bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600"
-    : "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500";
-
+function App() {
   return (
-    <div
-      className={`min-h-screen flex items-center justify-center px-4 transition-colors duration-500 ${baseTheme}`}
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className={cardTheme}
-      >
-        {/* Header (Logo + Theme Toggle) */}
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <img
-              src={logo}
-              alt="AI Propel Logo"
-              className="w-12 h-12 sm:w-14 sm:h-14 object-contain"
-            />
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-              AI Propel
-            </h1>
-          </div>
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className={`${buttonGradient} px-3 py-2 rounded-xl text-white shadow-md hover:opacity-90 transition`}
-          >
-            {darkMode ? "☀️" : "🌙"}
-          </button>
-        </div>
+    <>
+      <style>{`
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
 
-        {/* Form */}
-        <form className="space-y-4">
-          {!isLogin && (
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                placeholder="Enter your full name"
-                className="w-full p-3 rounded-xl border bg-white/70 dark:bg-gray-800/70 border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
-          )}
-          <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="w-full p-3 rounded-xl border bg-white/70 dark:bg-gray-800/70 border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
-            <input
-              type="password"
-              placeholder="Enter your password"
-              className="w-full p-3 rounded-xl border bg-white/70 dark:bg-gray-800/70 border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-            />
-          </div>
-          {!isLogin && (
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Confirm Password
-              </label>
-              <input
-                type="password"
-                placeholder="Confirm your password"
-                className="w-full p-3 rounded-xl border bg-white/70 dark:bg-gray-800/70 border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
-          )}
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            className={`${buttonGradient} w-full py-3 rounded-xl text-white font-semibold shadow-lg hover:opacity-90 transition`}
-          >
-            {isLogin ? "Login" : "Sign Up"}
-          </motion.button>
-        </form>
+        .hero-glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 60rem;
+            height: 40rem;
+            background-image: radial-gradient(circle, rgba(99, 102, 241, 0.2), transparent 60%);
+            transform: translate(-30%, -40%);
+            filter: blur(120px);
+            z-index: 0;
+            pointer-events: none;
+        }
 
-        {/* Switch Mode */}
-        <div className="mt-6 text-center text-sm">
-          {isLogin ? (
-            <>
-              Don’t have an account?{" "}
-              <button
-                onClick={() => setIsLogin(false)}
-                className="text-purple-600 dark:text-purple-400 hover:underline"
-              >
-                Sign Up
-              </button>
-            </>
-          ) : (
-            <>
-              Already have an account?{" "}
-              <button
-                onClick={() => setIsLogin(true)}
-                className="text-purple-600 dark:text-purple-400 hover:underline"
-              >
-                Login
-              </button>
-            </>
-          )}
-        </div>
-      </motion.div>
-    </div>
+        .cta-button {
+            transition: all 0.3s ease;
+        }
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2), 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border-color: #c7d2fe;
+        }
+
+        .step-connector {
+            position: absolute;
+            left: 2rem;
+            top: 4rem;
+            bottom: -2rem;
+            width: 2px;
+            background-image: linear-gradient(to bottom, #cbd5e1 0%, #cbd5e1 50%, transparent 50%);
+            background-size: 1px 12px;
+            z-index: 0;
+        }
+        .step-card:last-child .step-connector {
+            display: none;
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .step-connector {
+                top: 4rem;
+                bottom: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { opacity:0; animation: fadeIn 0.5s ease-out forwards; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+      `}</style>
+      <div className="bg-white text-slate-800">
+        <Navbar />
+        <main>
+          <Hero />
+          <Features />
+          <HowItWorks />
+          <Testimonials />
+          <CTA />
+        </main>
+        <Footer />
+      </div>
+    </>
   );
 }
+
+export default App;

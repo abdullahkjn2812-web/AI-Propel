@@ -2,119 +2,106 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import logo from "../assets/logo.png";
+import { AiOutlineCheckCircle } from "react-icons/ai";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const buttonGradient =
-    "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500";
+  const validate = () => {
+    if (!email.trim()) return "Email is required";
+    if (!/\S+@\S+\.\S+/.test(email)) return "Enter a valid email address";
+    return "";
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!email.trim()) {
-      setError("Email is required");
+    const validationError = validate();
+    if (validationError) {
+      setError(validationError);
       setMessage("");
-      return;
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      setError("Enter a valid email address");
-      setMessage("");
-      return;
+    } else {
+      setError("");
+      setMessage("✅ If an account exists, a reset link has been sent to your email.");
+      console.log("Sending reset link to:", email);
     }
-    setError("");
-    setMessage("✅ If an account exists, a reset link has been sent to your email.");
-    console.log("Sending reset link to:", email);
   };
 
+  const emailValid = /\S+@\S+\.\S+/.test(email);
+
   return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center px-4 transition-colors duration-500 
-      bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 
-      dark:from-gray-900 dark:via-purple-900 dark:to-black 
-      text-gray-900 dark:text-gray-100"
-    >
-      {/* Logo + Title */}
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-gray-100 text-gray-900">
+      
       <motion.div
-        initial={{ opacity: 0, y: -30 }}
+        initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="flex flex-col items-center mb-8"
+        transition={{ duration: 0.4 }}
+        className="flex flex-col items-center mb-6"
       >
-        <img
-          src={logo}
-          alt="AI Propel Logo"
-          className="w-16 h-16 sm:w-20 sm:h-20 object-contain mb-3"
-        />
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-          Trouble with logging in?
+        <img src={logo} alt="Logo" className="w-14 h-14 mb-3" />
+        <h1 className="text-2xl font-bold bg-clip-text text-transparent 
+         bg-gradient-to-r from-indigo-500 to-purple-500">
+          Trouble with signing in?
         </h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 text-center max-w-sm">
+        <p className="text-sm text-gray-500 mt-1 text-center max-w-sm">
           Enter your email address and we’ll send you a link to reset your password.
         </p>
       </motion.div>
 
       {/* Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-6"
-      >
-        <div className="relative group">
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="peer w-full px-4 pt-5 pb-2 rounded-xl border border-gray-300 dark:border-gray-700 
-            bg-white/60 dark:bg-gray-800/60 
-            focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500
-            placeholder-transparent transition"
-            placeholder="Email"
-          />
-          <label
-            className="absolute left-4 top-2 text-sm text-gray-500 dark:text-gray-400 transition-all 
-            peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 
-            peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-500"
-          >
-            Email
-          </label>
+      <form onSubmit={handleSubmit} className="space-y-5 w-full max-w-md">
+        <div>
+          <label className="block text-sm font-medium mb-1">Email*</label>
+          <div className="relative">
+            <input
+              type="email"
+              value={email}
+              placeholder="your@example.com"
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-3 py-2 border rounded-lg bg-white
+              focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none pr-10"
+            />
+            {/* ✅ Tick when valid */}
+            {emailValid && (
+              <AiOutlineCheckCircle
+                size={20}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500"
+              />
+            )}
+          </div>
           {error && (
-            <motion.p
-              initial={{ opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-red-500 text-xs mt-1"
-            >
-              {error}
-            </motion.p>
+            <p className="text-red-500 text-xs mt-1">{error}</p>
           )}
         </div>
 
         <motion.button
-          whileTap={{ scale: 0.95 }}
+          whileTap={{ scale: 0.97 }}
           type="submit"
-          className={`${buttonGradient} w-full py-3 rounded-xl text-white font-semibold shadow-lg hover:opacity-90 transition`}
+          className="w-full py-2 rounded-lg text-white font-medium 
+          bg-gradient-to-r from-indigo-500 to-purple-500 
+          hover:from-indigo-600 hover:to-purple-600 
+          shadow-md transition"
         >
           Send Reset Link
         </motion.button>
 
         {message && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-green-500 text-sm mt-2 text-center"
-          >
-            {message}
-          </motion.p>
+          <p className="text-green-500 text-sm mt-2 text-center">{message}</p>
         )}
       </form>
 
       {/* Back to login */}
       <div className="mt-6 text-center text-sm">
         <button
-          onClick={() => (window.location.href = "/auth")} // you can use react-router navigation instead
-          className="text-purple-600 dark:text-purple-400 hover:underline"
+          onClick={() => (window.location.href = "/auth")}
+          className="text-indigo-600 hover:underline"
         >
-          Back to Login
+          Back to Sign In
         </button>
+      </div>
+      <div className="mt-10 text-center text-xs text-slate-400">
+        <p className="mt-1">&copy; {new Date().getFullYear()} AI Propel. All rights reserved.</p>
       </div>
     </div>
   );
