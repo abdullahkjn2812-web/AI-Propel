@@ -5,6 +5,7 @@ import { AiOutlineEye, AiOutlineEyeInvisible, AiOutlineCheckCircle } from "react
 import AuthLayout from "./AuthLayout";
 import Navbar from "./Navbar";
 import { NavLink } from "react-router-dom";
+import VerifyCode from "./VerifiyCode";
 
 export default function SignUp() {
     const [step, setStep] = useState(1);
@@ -55,13 +56,13 @@ export default function SignUp() {
             if (!email.trim()) newErrors.email = "Email is required*";
             else if (!emailRegex.test(email)) newErrors.email = "Enter a valid email";
         }
-        if (step === 2) {
+        if (step === 3) {
             if (!password) newErrors.password = "Password is required*";
             else if (!passwordRegex.test(password))
                 newErrors.password = "Password must be 8+ chars, with uppercase, lowercase, number, special char.";
             if (password !== confirm) newErrors.confirm = "Passwords do not match";
         }
-        if (step === 3) {
+        if (step === 4) {
             if (!username.trim()) newErrors.username = "Username is required*";
         }
         setErrors(newErrors);
@@ -91,11 +92,34 @@ export default function SignUp() {
         }
     }
 
+    const handleSendOTP =async () => {
+         try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/send-otp`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email }),
+            });
+            const result = await response.json();
+            if(result.success){
+                setStep(2);
+            }else{
+
+            }
+         } catch (error) {
+            
+         }
+    }
+
+
     const handleNext = (e) => {
         e.preventDefault();
-        if (errors.email || errors.password || errors.confirm || errors.username) return;
+        if(errors.email) return
+       
         if (validateStep()) {
-            if (step < 3) setStep(step + 1);
+            if (step < 4 && step!==1) setStep(step + 1);
+            else if(step===1){
+                handleSendOTP();
+            }
             else {
                 handleSignup();
             }
@@ -143,8 +167,11 @@ export default function SignUp() {
                     </div>
                 )}
 
+                {step === 2 && <VerifyCode email={email} setStep={setStep} />}
+
+
                 {/* Step 2 - Password + Confirm */}
-                {step === 2 && (
+                {step === 3 && (
                     <>
                         <div>
                             <label className="block text-sm font-medium mb-1">Password*</label>
@@ -213,7 +240,7 @@ export default function SignUp() {
                 )}
 
                 {/* Step 3 - Full Name */}
-                {step === 3 && (
+                {step === 4 && (
                     <div>
                         <label className="block text-sm font-medium mb-1">Username*</label>
                         <div className="relative">
@@ -238,16 +265,18 @@ export default function SignUp() {
                 )}
 
                 {/* Next / Finish button */}
-                <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    type="submit"
-                    onClick={handleNext}
-                    className="w-full py-2 rounded-lg text-white font-medium 
+                {step != 2 && (
+                    <motion.button
+                        whileTap={{ scale: 0.97 }}
+                        type="submit"
+                        onClick={handleNext}
+                        className="w-full py-2 rounded-lg text-white font-medium 
             bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 
             shadow-md transition"
-                >
-                    {step < 3 ? "Continue" : "Sign Up"}
-                </motion.button>
+                    >
+                        {step < 4 ? "Continue" : "Sign Up"}
+                    </motion.button>
+                )}
             </AuthLayout>
         </div>
     );

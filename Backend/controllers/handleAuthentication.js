@@ -1,5 +1,59 @@
-import bcrypt from 'bcryptjs';
-import { User } from '../models/users.js'
+import dotenv from 'dotenv';
+dotenv.config();
+
+import bcrypt from 'bcrypt';
+import { User } from '../models/users.js';
+import nodemailer from 'nodemailer';
+import { UserOtp } from '../models/usersotp.js';
+import e from 'express';
+
+
+//set email tranporter smtp
+const transporter = nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+    }
+});
+
+
+const sendOTPVerificationEmail = async ({ email }) => {
+    try {
+        const otp = `${Math.floor(100000 + Math.random() * 900000)}`;
+
+        //mail options
+        const mailOptions = {
+            from: '"AI - Propel" <fromswiftlogix@gmail.com>',
+            to: email,
+            subject: 'Verify your email',
+            html: `<p>Your email verfication OTP <b>${otp}</b></p> <p>Expire after 2 minutes</p>
+          <p>Best regards,<br>
+          <strong>The AI - Propel Team</strong>`
+        }
+
+        //hashOTP
+        const salt = await bcrypt.genSalt(12);
+        const hashOTP = await bcrypt.hash(otp, salt);
+        const newUserOtp = new UserOtp({
+            email: email,
+            otp: hashOTP,
+            createdAt: Date.now(),
+            expireAt: Date.now() + 2 * 60000
+        })
+
+        await newUserOtp.save();
+
+        await transporter.sendMail(mailOptions)
+
+        return true;
+
+    } catch (error) {
+        return false;
+    }
+}
+
 
 const handleSignUp = async (req, res) => {
     try {
@@ -15,8 +69,8 @@ const handleSignUp = async (req, res) => {
 
         const lowercaseEmail = email.toLowerCase();
 
-        const salt = bcrypt.genSaltSync(10);
-        const hashPassword = bcrypt.hashSync(password, salt);
+        const salt = await bcrypt.genSalt(10);
+        const hashPassword = await bcrypt.hash(password, salt);
 
         const newUser = new User({ username, email: lowercaseEmail, password: hashPassword });
         await newUser.save();
@@ -42,34 +96,115 @@ const handleValidateEmail = async (req, res) => {
 };
 
 
-const handleSignIn =async (req, res) => {
+const handleSignIn = async (req, res) => {
     try {
         const { email, password } = req.body;
 
         if (!email || !password) {
-            return res.status(400).json({success:false, message: "All fields are required" });
+            return res.status(400).json({ success: false, message: "All fields are required" });
         }
 
         const user = await User.findOne({ email });
         if (!user) {
-            return res.status(401).json({success:false, message: "Invalid email or password" });
+            return res.status(401).json({ success: false, message: "Invalid email or password" });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) { 
-            return res.status(401).json({success:false, message: "Invalid email or password" });
+        if (!isMatch) {
+            return res.status(401).json({ success: false, message: "Invalid email or password" });
         }
 
-        return res.status(200).json({success:true, message: "Login successful" });
+        return res.status(200).json({ success: true, message: "Login successful" });
 
     } catch (error) {
-        return res.status(500).json({success:false, message: "Internal server error" });
+        return res.status(500).json({ success: false, message: "Internal server error" });
     }
 
+}
+
+
+const handleOTPSend = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ success: false, message: 'Email is required' });
+        }
+
+        await UserOtp.deleteMany({email})
+
+        const isOTPSend = sendOTPVerificationEmail({ email })
+        if (!isOTPSend) {
+            return res.json({ success: false, message: 'OTP not sent' })
+        }
+
+        return res.json({ success: true, message: 'OTP sent' })
+
+    } catch (error) {
+        return res.status(500).json({ success: false, message: "OTP not sent" })
+    }
+}
+
+const hanldeResendOTP = async (req, res) => {
+    try {
+        const { email } = req.body;
+        if (!email) {
+            return res.status(400).json({ success: false, message: 'Email is required' });
+        }
+
+        await UserOtp.deleteMany({ email: email })
+
+        const isOTPSend = sendOTPVerificationEmail({ email })
+        if (!isOTPSend) {
+            return res.json({ success: false, message: 'OTP not sent' })
+        }
+
+        return res.json({ success: true, message: 'OTP sent' })
+
+
+    } catch (error) {
+        return res.status(500).json({ success: false, message: "OTP not sent" })
+    }
+}
+
+
+const handleVerifyCode = async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+
+        if (!email || !otp) {
+            return res.status(400).json({ success: false, message: 'Email or OTP code required' });
+        }
+
+        const userotp = await UserOtp.findOne({ email: email });
+        if (!userotp) {
+            return res.json({ success: false, message: 'Email not exist' })
+        }
+
+        const ismatched = await bcrypt.compare(otp, userotp.otp);
+        if (!ismatched) {
+            return res.json({ success: false, message: 'Invalid OTP' })
+        }
+
+        if (Date.now() > userotp.expireAt) {
+            return res.json({success:false,message:'OTP expired'})
+        }
+
+        await UserOtp.deleteMany({email});
+
+        return res.json({success:true,message:'OTP verified'})
+
+    } catch (error) {
+      return res.status(500).json({success:false,message:'Internal Server error'});
+    }
 }
 
 const handleResetPassword = (req, res) => {
     res.json({ message: 'Password reset link sent' });
 };
 
-export { handleSignIn, handleSignUp, handleResetPassword, handleValidateEmail }
+export {
+    handleSignIn, handleSignUp, handleResetPassword,
+    handleValidateEmail, handleOTPSend, hanldeResendOTP
+    , handleVerifyCode
+}
