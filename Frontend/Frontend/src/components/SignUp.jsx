@@ -9,7 +9,7 @@ import { NavLink } from "react-router-dom";
 export default function SignUp() {
     const [step, setStep] = useState(1);
 
-    const [fullName, setFullName] = useState("");
+    const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
@@ -21,6 +21,34 @@ export default function SignUp() {
     const passwordRegex =
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
+
+    const handleEmail = async (e) => {
+        setErrors({});
+        setEmail(e.target.value);
+        if (!emailRegex.test(e.target.value)) {
+            setErrors((prev) => ({ ...prev, email: 'Enter a valid email' }));
+            return;
+        }
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/validate-email`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: e.target.value }),
+            });
+            const data = await response.json();
+            if (data.valid) {
+                setErrors((prev) => ({ ...prev, email: '' }));
+            } else {
+                setErrors((prev) => ({ ...prev, email: 'Email is already exist' }));
+            }
+        } catch (error) {
+
+        }
+    }
+
     const validateStep = () => {
         const newErrors = {};
         if (step === 1) {
@@ -30,22 +58,47 @@ export default function SignUp() {
         if (step === 2) {
             if (!password) newErrors.password = "Password is required*";
             else if (!passwordRegex.test(password))
-                newErrors.password =
-                    "Password must be 8+ chars, with uppercase, lowercase, number, special char.";
+                newErrors.password = "Password must be 8+ chars, with uppercase, lowercase, number, special char.";
             if (password !== confirm) newErrors.confirm = "Passwords do not match";
         }
         if (step === 3) {
-            if (!fullName.trim()) newErrors.fullName = "Username is required*";
+            if (!username.trim()) newErrors.username = "Username is required*";
         }
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
 
+    const handleSignup = async () => {
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/user-signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password, confirm }),
+            });
+
+            if (!response.ok) {
+                alert(result.message);
+            }
+
+            const result = await response.json();
+            if (result.success) {
+                alert(result.message);
+            } else {
+                alert(result.message);
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again later.');
+        }
+    }
+
     const handleNext = (e) => {
         e.preventDefault();
+        if (errors.email || errors.password || errors.confirm || errors.username) return;
         if (validateStep()) {
             if (step < 3) setStep(step + 1);
-            else console.log("Signing up...", { email, password, fullName });
+            else {
+                handleSignup();
+            }
         }
     };
 
@@ -73,11 +126,11 @@ export default function SignUp() {
                                 type="email"
                                 placeholder="your@example.com"
                                 value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                onChange={handleEmail}
                                 className="w-full px-3 py-2 border rounded-lg bg-slate-50 pr-10
                   focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none"
                             />
-                            {emailRegex.test(email) && (
+                            {(emailRegex.test(email) && !errors.email) && (
                                 <AiOutlineCheckCircle
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500"
                                     size={20}
@@ -166,12 +219,12 @@ export default function SignUp() {
                         <div className="relative">
                             <input
                                 type="text"
-                                value={fullName}
-                                onChange={(e) => setFullName(e.target.value)}
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
                                 className="w-full px-3 py-2 border rounded-lg bg-slate-50 pr-10
                   focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none"
                             />
-                            {fullName.trim().length > 2 && (
+                            {username.trim().length > 2 && (
                                 <AiOutlineCheckCircle
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500"
                                     size={20}

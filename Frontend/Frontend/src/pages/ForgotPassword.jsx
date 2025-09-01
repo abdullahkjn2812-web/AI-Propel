@@ -3,11 +3,13 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import logo from "../assets/logo.png";
 import { AiOutlineCheckCircle } from "react-icons/ai";
+import { useNavigate } from "react-router-dom";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const validate = () => {
     if (!email.trim()) return "Email is required";
@@ -94,7 +96,7 @@ export default function ForgotPassword() {
       {/* Back to login */}
       <div className="mt-6 text-center text-sm">
         <button
-          onClick={() => (window.location.href = "/auth")}
+          onClick={() => (navigate("/auth/signin"))}
           className="text-indigo-600 hover:underline"
         >
           Back to Sign In

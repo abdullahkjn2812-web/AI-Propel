@@ -26,9 +26,28 @@ export default function SignIn() {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        if (validate()) console.log("Logging in...");
+        if (validate()){
+            try {
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/user-signin`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert(result.message);
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert("An error occurred. Please try again.");
+            }
+        }
     };
 
     return (
@@ -40,7 +59,7 @@ export default function SignIn() {
                     <>
                         Don’t have an account?{" "}
                         <NavLink to={`/auth/signup`} className="text-indigo-600 hover:underline">
-                            Sign In
+                            Sign Up
                         </NavLink>
                     </>
                 }
@@ -81,7 +100,7 @@ export default function SignIn() {
                     <button
                         type="button"
                         className="text-sm text-indigo-600 hover:underline"
-                        onClick={() => navigate("/reset")}
+                        onClick={() => navigate("/auth/reset")}
                     >
                         Forgot Password?
                     </button>

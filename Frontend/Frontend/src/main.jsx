@@ -13,7 +13,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/" element={<App />} />
          <Route path="/auth/signin" element={<SignIn />} />
          <Route path='/auth/signup' element={<SignUp />} />
-        <Route path='/reset' element={<ForgotPassword />} />
+        <Route path='/auth/reset' element={<ForgotPassword />} />
       </Routes>
     </Router>
   </StrictMode>,
