@@ -6,5 +6,4 @@ const UserOTPSchema=new mongoose.Schema({
     createdAt:{type:Date,required:true},
     expireAt:{type:Date,required:true},
 })
-
 export const UserOtp=mongoose.model('UserOtp',UserOTPSchema);

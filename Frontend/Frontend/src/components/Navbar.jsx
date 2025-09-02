@@ -3,12 +3,16 @@ import logo from "../assets/logo.png";
 import { useNavigate, NavLink } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
+import UserCard from "./UserCard";
+
 
 const Navbar = () => {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSignin, setIsSignin] = useState(false)
   const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [showUserCard, setShowUserCard] = useState(false)
 
   useEffect(() => {
     async function getProfile() {
@@ -33,6 +37,7 @@ const Navbar = () => {
         if (result.success) {
           localStorage.setItem("user", JSON.stringify(result.user));
           setUsername(result.user.name);
+          setEmail(result.user.email)
           setIsSignin(true);
         } else {
           localStorage.removeItem("token");
@@ -48,6 +53,29 @@ const Navbar = () => {
 
     getProfile();
   }, []);
+
+  const handleLogout =async () => {
+      try {
+        const response=await fetch(`${import.meta.env.VITE_API_URL}/auth/signout`,
+          {
+            method:'GET',
+          }
+        )
+
+        const result=await response.json();
+        if(result.success){
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          window.location.reload();
+        }
+      } catch (error) {
+        
+      }
+  }
+
+  const handleClickOnUsername = () => {
+    setShowUserCard(!showUserCard);
+  }
 
   const handleLogoClick = () => {
     navigate("/");
@@ -116,10 +144,16 @@ const Navbar = () => {
           {isSignin && (
             <div className="hidden md:block">
               <span
+                onClick={handleClickOnUsername}
                 className="text-slate-600 mr-4 hover:cursor-pointer hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-500 hover:text-white px-4 py-2 rounded-md text-sm font-medium"
               >
                 {username}
               </span>
+              {showUserCard && (
+                <div className="absolute top-13 right-7 transition-all ease-in-out duration-500">
+                  <UserCard email={email} onLogout={handleLogout} />
+                </div>
+              )}
               <NavLink
                 to=""
                 className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
@@ -129,10 +163,12 @@ const Navbar = () => {
             </div>
           )}
 
+
+
           {/* Mobile hamburger */}
           <div className="md:hidden">
             <button
-              onClick={() => setMobileOpen(!mobileOpen)}
+              onClick={() => {setMobileOpen(!mobileOpen); setShowUserCard(false)}}
               className="text-slate-700 focus:outline-none"
             >
               {mobileOpen ? <AiOutlineClose size={24} /> : <AiOutlineMenu size={24} />}
@@ -171,21 +207,47 @@ const Navbar = () => {
             </HashLink>
 
             <hr className="my-2" />
+            {!isSignin && (
+              <>
+                <NavLink
+                  to="/auth/signin"
+                  onClick={() => setMobileOpen(false)}
+                  className="block text-slate-600 hover:text-indigo-600 font-medium"
+                >
+                  Sign In
+                </NavLink>
+                <NavLink
+                  to="/auth/signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="block bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
+                >
+                  Get Started
+                </NavLink>
+              </>
+            )}
 
-            <NavLink
-              to="/auth/signin"
-              onClick={() => setMobileOpen(false)}
-              className="block text-slate-600 hover:text-indigo-600 font-medium"
-            >
-              Sign In
-            </NavLink>
-            <NavLink
-              to="/auth/signup"
-              onClick={() => setMobileOpen(false)}
-              className="block bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
-            >
-              Get Started
-            </NavLink>
+            {isSignin && (
+              <>
+                <span
+                  onClick={handleClickOnUsername}
+                  className="block text-slate-600 mr-4 hover:cursor-pointer hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-500 hover:text-white px-4 py-2 rounded-md text-sm font-medium"
+                >
+                  {username}
+                </span>
+                {showUserCard && (
+                  <div className="absolute top-2 right-1 transition-all ease-in-out duration-500">
+                    <UserCard email={email} onLogout={handleLogout} />
+                  </div>
+                )}
+                <NavLink
+                  to="/auth/signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="block bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
+                >
+                  Dashboard
+                </NavLink>
+              </>
+            )}
           </div>
         </div>
       )}

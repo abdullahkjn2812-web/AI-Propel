@@ -45,9 +45,7 @@ const sendOTPVerificationEmail = async ({ email }) => {
         })
 
         await newUserOtp.save();
-
         await transporter.sendMail(mailOptions)
-
         return true;
 
     } catch (error) {
@@ -76,7 +74,17 @@ const handleSignUp = async (req, res) => {
         const newUser = new User({ username, email: lowercaseEmail, password: hashPassword });
         await newUser.save();
 
-        return res.status(201).json({ success: true, message: "User created successfully" });
+        const token = jwt.sign(
+            { id: newUser._id, email: newUser.email, name: newUser.username },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        return res.status(201).json({
+            success: true,
+            message: "User created successfully",
+            token,
+        });
     } catch (error) {
         return res.status(500).json({ success: false, message: "Internal server error" });
     }
@@ -116,7 +124,7 @@ const handleSignIn = async (req, res) => {
         }
 
         const token = jwt.sign(
-            { id: user._id, email: user.email,name:user.username },
+            { id: user._id, email: user.email, name: user.username },
             process.env.JWT_SECRET,
             { expiresIn: "1d" }
         );
@@ -149,7 +157,7 @@ const handleOTPSend = async (req, res) => {
 
         await UserOtp.deleteMany({ email })
 
-        const isOTPSend = sendOTPVerificationEmail({ email })
+        const isOTPSend = await sendOTPVerificationEmail({ email })
         if (!isOTPSend) {
             return res.json({ success: false, message: 'OTP not sent' })
         }
@@ -170,7 +178,7 @@ const hanldeResendOTP = async (req, res) => {
 
         await UserOtp.deleteMany({ email: email })
 
-        const isOTPSend = sendOTPVerificationEmail({ email })
+        const isOTPSend = await sendOTPVerificationEmail({ email })
         if (!isOTPSend) {
             return res.json({ success: false, message: 'OTP not sent' })
         }
@@ -213,12 +221,14 @@ const handleVerifyCode = async (req, res) => {
     }
 }
 
-const handleSignout=async(req,res)=>{
-    return res.json({ success: true, 
-        message: "Logged out successfully" });
+const handleSignout = async (req, res) => {
+    return res.json({
+        success: true,
+        message: "Logged out successfully"
+    });
 }
 
-const handleResetPassword=(req,res)=>{
+const handleResetPassword = (req, res) => {
 
 }
 

@@ -6,9 +6,11 @@ import AuthLayout from "./AuthLayout";
 import Navbar from "./Navbar";
 import { NavLink } from "react-router-dom";
 import VerifyCode from "./VerifiyCode";
+import { useNavigate } from "react-router-dom";
 
 export default function SignUp() {
     const [step, setStep] = useState(1);
+    const navigate=useNavigate();
 
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
@@ -83,7 +85,8 @@ export default function SignUp() {
 
             const result = await response.json();
             if (result.success) {
-                alert(result.message);
+                localStorage.setItem('token',result.token)
+                navigate('/')
             } else {
                 alert(result.message);
             }
@@ -103,7 +106,7 @@ export default function SignUp() {
             if(result.success){
                 setStep(2);
             }else{
-
+              alert('not send')
             }
          } catch (error) {
             
