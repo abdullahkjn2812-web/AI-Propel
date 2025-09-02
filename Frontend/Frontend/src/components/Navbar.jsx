@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import logo from "../assets/logo.png";
 import { useNavigate, NavLink } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
@@ -7,6 +7,47 @@ import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
 const Navbar = () => {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isSignin, setIsSignin] = useState(false)
+  const [username, setUsername] = useState('')
+
+  useEffect(() => {
+    async function getProfile() {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setIsSignin(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/profile`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          localStorage.setItem("user", JSON.stringify(result.user));
+          setUsername(result.user.name);
+          setIsSignin(true);
+        } else {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          setIsSignin(false);
+        }
+      } catch (error) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setIsSignin(false);
+      }
+    }
+
+    getProfile();
+  }, []);
 
   const handleLogoClick = () => {
     navigate("/");
@@ -55,20 +96,38 @@ const Navbar = () => {
           </div>
 
           {/* Desktop buttons */}
-          <div className="hidden md:block">
-            <NavLink
-              to="/auth/signin"
-              className="text-slate-600 hover:text-indigo-600 mr-4 font-medium"
-            >
-              Sign In
-            </NavLink>
-            <NavLink
-              to="/auth/signup"
-              className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
-            >
-              Get Started
-            </NavLink>
-          </div>
+          {!isSignin && (
+            <div className="hidden md:block">
+              <NavLink
+                to="/auth/signin"
+                className="text-slate-600 hover:text-indigo-600 mr-4 font-medium"
+              >
+                Sign In
+              </NavLink>
+              <NavLink
+                to="/auth/signup"
+                className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
+              >
+                Get Started
+              </NavLink>
+            </div>
+          )}
+
+          {isSignin && (
+            <div className="hidden md:block">
+              <span
+                className="text-slate-600 mr-4 hover:cursor-pointer hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-500 hover:text-white px-4 py-2 rounded-md text-sm font-medium"
+              >
+                {username}
+              </span>
+              <NavLink
+                to=""
+                className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
+              >
+                Dashboard
+              </NavLink>
+            </div>
+          )}
 
           {/* Mobile hamburger */}
           <div className="md:hidden">

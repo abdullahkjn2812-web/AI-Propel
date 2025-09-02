@@ -6,6 +6,7 @@ import { User } from '../models/users.js';
 import nodemailer from 'nodemailer';
 import { UserOtp } from '../models/usersotp.js';
 import e from 'express';
+import jwt from 'jsonwebtoken'
 
 
 //set email tranporter smtp
@@ -114,7 +115,22 @@ const handleSignIn = async (req, res) => {
             return res.status(401).json({ success: false, message: "Invalid email or password" });
         }
 
-        return res.status(200).json({ success: true, message: "Login successful" });
+        const token = jwt.sign(
+            { id: user._id, email: user.email,name:user.username },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful",
+            token,
+            user: {
+                id: user._id,
+                name: user.username,
+                email: user.email,
+            }
+        });
 
     } catch (error) {
         return res.status(500).json({ success: false, message: "Internal server error" });
@@ -131,7 +147,7 @@ const handleOTPSend = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Email is required' });
         }
 
-        await UserOtp.deleteMany({email})
+        await UserOtp.deleteMany({ email })
 
         const isOTPSend = sendOTPVerificationEmail({ email })
         if (!isOTPSend) {
@@ -160,8 +176,6 @@ const hanldeResendOTP = async (req, res) => {
         }
 
         return res.json({ success: true, message: 'OTP sent' })
-
-
     } catch (error) {
         return res.status(500).json({ success: false, message: "OTP not sent" })
     }
@@ -187,24 +201,29 @@ const handleVerifyCode = async (req, res) => {
         }
 
         if (Date.now() > userotp.expireAt) {
-            return res.json({success:false,message:'OTP expired'})
+            return res.json({ success: false, message: 'OTP expired' })
         }
 
-        await UserOtp.deleteMany({email});
+        await UserOtp.deleteMany({ email });
 
-        return res.json({success:true,message:'OTP verified'})
+        return res.json({ success: true, message: 'OTP verified' })
 
     } catch (error) {
-      return res.status(500).json({success:false,message:'Internal Server error'});
+        return res.status(500).json({ success: false, message: 'Internal Server error' });
     }
 }
 
-const handleResetPassword = (req, res) => {
-    res.json({ message: 'Password reset link sent' });
-};
+const handleSignout=async(req,res)=>{
+    return res.json({ success: true, 
+        message: "Logged out successfully" });
+}
+
+const handleResetPassword=(req,res)=>{
+
+}
 
 export {
     handleSignIn, handleSignUp, handleResetPassword,
     handleValidateEmail, handleOTPSend, hanldeResendOTP
-    , handleVerifyCode
+    , handleVerifyCode, handleSignout
 }

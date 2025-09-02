@@ -1,4 +1,3 @@
-// src/pages/Auth/SignIn.jsx
 import { useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -39,8 +38,10 @@ export default function SignIn() {
                 });
 
                 const result = await response.json();
-                if (result.success) {
-                    alert(result.message);
+                if (result.success) { 
+                    localStorage.setItem('token',result.token);
+                    localStorage.setItem('user',result.user);
+                    navigate('/')
                 } else {
                     alert(result.message);
                 }
