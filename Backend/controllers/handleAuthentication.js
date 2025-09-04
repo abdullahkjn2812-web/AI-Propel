@@ -5,8 +5,9 @@ import bcrypt from 'bcrypt';
 import { User } from '../models/users.js';
 import nodemailer from 'nodemailer';
 import { UserOtp } from '../models/usersotp.js';
-import e from 'express';
+import crypto from 'crypto'
 import jwt from 'jsonwebtoken'
+import { ResetToken } from '../models/resetPasswordToken.js';
 
 
 //set email tranporter smtp
@@ -48,6 +49,38 @@ const sendOTPVerificationEmail = async ({ email }) => {
         await transporter.sendMail(mailOptions)
         return true;
 
+    } catch (error) {
+        return false;
+    }
+}
+
+const sendRestLink = async (email) => {
+    try {
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
+
+        const newResetToken = await ResetToken({
+            email: email,
+            token: resetToken,
+            createdAt: Date.now(),
+            expireAt: Date.now() + 3600000
+        })
+        await newResetToken.save();
+
+        //mail options
+        const mailOptions = {
+            from: '"AI - Propel" <fromswiftlogix@gmail.com>',
+            to: email,
+            subject: "Password Reset Request",
+            html: `
+                   <p>You requested a password reset</p>
+                   <p>Click this link to reset your password:</p>
+                   <a href="${resetLink}">${resetLink}</a>
+                   <p>This link will expire in 1 hour.</p>`,
+        }
+
+        await transporter.sendMail(mailOptions)
+        return true;
     } catch (error) {
         return false;
     }
@@ -228,6 +261,34 @@ const handleSignout = async (req, res) => {
     });
 }
 
+const handleResetLink = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(401).json({ success: false, message: 'Email required' });
+        }
+
+        const isExist = await User.findOne({ email: email });
+        if (!isExist) {
+            return res.json({ success: false, message: 'Email is not exist' });
+        }
+
+        await ResetToken.deleteMany({ email: email })
+
+        const isSend = await sendRestLink(email);
+        if (!isSend) {
+            return res.json({ success: false, message: 'Reset link not sent' })
+        }
+
+
+        return res.json({ success: true, message: 'Reset link sent' })
+    } catch (error) {
+        return res.json({ success: false, message: 'Internal server error' })
+    }
+}
+
+
 const handleResetPassword = (req, res) => {
 
 }
@@ -235,5 +296,5 @@ const handleResetPassword = (req, res) => {
 export {
     handleSignIn, handleSignUp, handleResetPassword,
     handleValidateEmail, handleOTPSend, hanldeResendOTP
-    , handleVerifyCode, handleSignout
+    , handleVerifyCode, handleSignout, handleResetLink
 }
