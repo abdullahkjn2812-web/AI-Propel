@@ -57,7 +57,7 @@ const sendOTPVerificationEmail = async ({ email }) => {
 const sendRestLink = async (email) => {
     try {
         const resetToken = crypto.randomBytes(32).toString("hex");
-        const resetLink = `${process.env.SERVER_URL}/auth/reset-password?token=${resetToken}`;
+        const resetLink = `${process.env.SERVER_URL}/api/auth/reset-password?token=${resetToken}`;
 
         const newResetToken = await ResetToken({
             email: email,

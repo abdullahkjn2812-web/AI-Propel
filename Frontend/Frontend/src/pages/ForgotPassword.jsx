@@ -4,20 +4,23 @@ import { motion } from "framer-motion";
 import logo from "../assets/logo.png";
 import { AiOutlineCheckCircle } from "react-icons/ai";
 import { useNavigate } from "react-router-dom";
+import { MdCheckCircleOutline, MdErrorOutline } from "react-icons/md";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [responseMessage, setResponseMessage] = useState('')
+  const [responseStatus, setResponseStatus] = useState(false)
   const navigate = useNavigate();
 
   const validate = () => {
-    if (!email.trim()) return "Email is required";
+    if (!email.trim()) return "Email is required*";
     if (!/\S+@\S+\.\S+/.test(email)) return "Enter a valid email address";
     return "";
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationError = validate();
     if (validationError) {
@@ -25,8 +28,28 @@ export default function ForgotPassword() {
       setMessage("");
     } else {
       setError("");
-      setMessage("✅ If an account exists, a reset link has been sent to your email.");
-      console.log("Sending reset link to:", email);
+      setResponseMessage("")
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/reset-link`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({email})
+          }
+        )
+
+        const result = await response.json();
+        if (result.success) {
+          setResponseStatus(result.success);
+          setResponseMessage(result.message);
+        } else {
+          setResponseStatus(result.success);
+          setResponseMessage(result.message);
+        }
+      } catch (error) {
+        setResponseStatus(false);
+        setResponseMessage('Something went wrong. Try again');
+      }
     }
   };
 
@@ -34,7 +57,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-gray-100 text-gray-900">
-      
+
       <motion.div
         initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
@@ -50,6 +73,17 @@ export default function ForgotPassword() {
           Enter your email address and we’ll send you a link to reset your password.
         </p>
       </motion.div>
+      {(responseMessage && responseStatus === true) && (
+        <div className="w-full max-w-md mx-auto flex items-center gap-2 border border-green-300 bg-green-50 text-green-700 rounded-xl px-4 py-3 shadow-sm">
+          <MdCheckCircleOutline className="text-green-500 text-lg flex-shrink-0" />
+          <span className="text-sm font-medium">{responseMessage}</span>
+        </div>
+      )}
+      {(responseMessage && responseStatus === false) && (
+        <div className="w-full max-w-md mx-auto flex items-center gap-2 border border-red-300 bg-red-50 text-red-700 rounded-xl px-4 py-3 shadow-sm">
+           <MdErrorOutline className="text-red-500 text-lg flex-shrink-0" /> 
+           <span className="text-sm font-medium">{responseMessage}</span> </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-5 w-full max-w-md">
@@ -64,7 +98,7 @@ export default function ForgotPassword() {
               className="w-full px-3 py-2 border rounded-lg bg-white
               focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none pr-10"
             />
-            {/* ✅ Tick when valid */}
+            {/* Tick when valid */}
             {emailValid && (
               <AiOutlineCheckCircle
                 size={20}
