@@ -5,16 +5,20 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import { Authentication } from './routes/authentication.js';
+import cookieParser from "cookie-parser";
 
 const app = express();
 
 const corsOptions = {
     origin: process.env.CLIENT_URL,
-    optionsSuccessStatus: 200
+    optionsSuccessStatus: 200,
+    credentials: true,
 };
 app.use(cors(corsOptions));
 
 app.use(express.json());
+app.use(cookieParser());
+
 
 // MongoDB connection
 const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-propel';

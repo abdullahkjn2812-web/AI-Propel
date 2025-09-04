@@ -3,7 +3,8 @@ import {
     handleResetPassword, handleSignIn,
     handleSignUp, handleValidateEmail,
     handleOTPSend, hanldeResendOTP, handleVerifyCode
-    , handleSignout,handleResetLink
+    , handleSignout,handleResetLink,
+    handleCreateNewPassword
 } from '../controllers/handleAuthentication.js';
 import authMiddleware from '../controllers/authMiddleware.js';
 import { handleProfile } from '../controllers/handleProfile.js';
@@ -20,6 +21,7 @@ router.post('/auth/verify-otp', handleVerifyCode)
 router.get('/auth/profile', authMiddleware, handleProfile)
 router.get('/auth/signout', handleSignout);
 router.post('/auth/reset-link',handleResetLink);
-router.post('/auth/reset-password',handleResetPassword)
+router.get('/auth/reset-password',handleResetPassword)
+router.post('/auth/create-new-password',handleCreateNewPassword)
 
 export const Authentication = router;

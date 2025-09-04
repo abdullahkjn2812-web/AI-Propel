@@ -4,22 +4,24 @@ import { motion } from "framer-motion";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import AuthLayout from "./AuthLayout";
 import Navbar from "./Navbar";
+import { MdErrorOutline } from "react-icons/md";
 
 export default function SignIn() {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
+     const [serverResponseMsg, setServerResponseMsg] = useState('');
 
     const [errors, setErrors] = useState({});
     const emailRegex = /^\S+@\S+\.\S+$/;
 
     const validate = () => {
         const newErrors = {};
-        if (!email) newErrors.email = "Email is required";
+        if (!email) newErrors.email = "Email is required*";
         else if (!emailRegex.test(email)) newErrors.email = "Enter a valid email";
 
-        if (!password) newErrors.password = "Password is required";
+        if (!password) newErrors.password = "Password is required*";
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -27,7 +29,7 @@ export default function SignIn() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (validate()){
+        if (validate()) {
             try {
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/user-signin`, {
                     method: "POST",
@@ -38,15 +40,15 @@ export default function SignIn() {
                 });
 
                 const result = await response.json();
-                if (result.success) { 
-                    localStorage.setItem('token',result.token);
-                    localStorage.setItem('user',result.user);
+                if (result.success) {
+                    localStorage.setItem('token', result.token);
+                    localStorage.setItem('user', result.user);
                     navigate('/')
                 } else {
-                    alert(result.message);
+                    setServerResponseMsg(result.message);
                 }
             } catch (error) {
-                alert("An error occurred. Please try again.");
+                setServerResponseMsg('Something went wrong. try again!')
             }
         }
     };
@@ -65,6 +67,12 @@ export default function SignIn() {
                     </>
                 }
             >
+                {serverResponseMsg &&
+                    <div className="w-full max-w-md mx-auto flex items-center gap-2 border border-red-300 bg-red-50 text-red-700 rounded-xl px-4 py-3 shadow-sm">
+                        <MdErrorOutline className="text-red-500 text-lg flex-shrink-0" />
+                        <span className="text-sm font-medium">{serverResponseMsg}</span>
+                    </div>
+                }
                 <div className="w-full">
                     <label className="block text-sm font-medium mb-1">Email*</label>
                     <input

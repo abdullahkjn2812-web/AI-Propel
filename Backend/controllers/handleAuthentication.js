@@ -57,7 +57,7 @@ const sendOTPVerificationEmail = async ({ email }) => {
 const sendRestLink = async (email) => {
     try {
         const resetToken = crypto.randomBytes(32).toString("hex");
-        const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
+        const resetLink = `${process.env.SERVER_URL}/auth/reset-password?token=${resetToken}`;
 
         const newResetToken = await ResetToken({
             email: email,
@@ -289,12 +289,100 @@ const handleResetLink = async (req, res) => {
 }
 
 
-const handleResetPassword = (req, res) => {
+const handleResetPassword = async (req, res) => {
+    try {
+        const { token } = req.query;
 
+        if (!token) {
+            return res.json({ success: false, message: 'Token not provided' });
+        }
+
+        const isExistToken = await ResetToken.findOne({ token: token });
+        if (!isExistToken) {
+            return res.json({ success: false, message: 'Invalid Token' });
+        }
+
+        if (Date.now() > isExistToken.expireAt) {
+            return res.json({ success: false, message: 'Link is expired' });
+        }
+
+        res.cookie("resetToken", isExistToken.token, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "None",
+            maxAge: 15 * 60 * 1000
+        });
+        res.cookie("resetEmail", isExistToken.email, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "None",
+            maxAge: 15 * 60 * 1000
+        });
+
+        return res.redirect(`${process.env.CLIENT_URL}/new-password`);
+
+    } catch (error) {
+        return res.status(500).json({ success: false, message: 'Internal server error' })
+    }
+}
+
+const handleCreateNewPassword = async (req, res) => {
+    try {
+        const { password, confirm } = req.body;
+        if (!password || !confirm) {
+            return res.status(400).json({ success: false, message: "All fields required" });
+        }
+
+        if (password !== confirm) {
+            return res.status(400).json({ success: false, message: "Passwords do not match" });
+        }
+
+        const token = req.cookies.resetToken;
+        const email = req.cookies.resetEmail;
+
+        if (!token || !email) {
+            return res.status(400).json({ success: false, message: "Invalid or expired reset link" });
+        }
+
+        const isExistToken = await ResetToken.findOne({ token });
+        if (!isExistToken || Date.now() > isExistToken.expireAt) {
+            return res.status(401).json({ success: false, message: "Invalid or expired reset link" });
+        }
+
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(400).json({ success: false, message: "Invalid or expired reset link" });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashPassword = await bcrypt.hash(password, salt);
+
+        await User.updateOne({ email }, { $set: { password: hashPassword } });
+        await ResetToken.deleteMany({ email });
+
+        res.clearCookie("resetToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "None",
+            path: "/",
+        });
+
+        res.clearCookie("resetEmail", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "None",
+            path: "/",
+        });
+
+        return res.status(200).json({ success: true, message: "New Password Created" });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: 'Internal server error' })
+    }
 }
 
 export {
     handleSignIn, handleSignUp, handleResetPassword,
     handleValidateEmail, handleOTPSend, hanldeResendOTP
-    , handleVerifyCode, handleSignout, handleResetLink
+    , handleVerifyCode, handleSignout, handleResetLink,
+    handleCreateNewPassword
 }

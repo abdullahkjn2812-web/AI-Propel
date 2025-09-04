@@ -5,6 +5,7 @@ import App from './App.jsx'
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import SignIn from './components/Signin.jsx';
 import SignUp from './components/SignUp.jsx';
+import CreateNewPasswordPage from './pages/CreateNewPasswordPage.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')).render(
          <Route path="/auth/signin" element={<SignIn />} />
          <Route path='/auth/signup' element={<SignUp />} />
         <Route path='/auth/reset' element={<ForgotPassword />} />
+        <Route path='/new-password' element={<CreateNewPasswordPage />} />
       </Routes>
     </Router>
   </StrictMode>,

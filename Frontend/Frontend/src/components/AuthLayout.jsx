@@ -23,7 +23,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       <form className="space-y-5 w-full max-w-md">{children}</form>
 
       {/* Footer */}
-      <div className="mt-6 text-center text-sm text-slate-600">{footer}</div>
+      <div className="mt-6 w-full max-w-md text-center text-sm text-slate-600">{footer}</div>
 
       <div className="mt-10 text-center text-xs text-slate-400">
         <p>&copy; {new Date().getFullYear()} AI Propel. All rights reserved.</p>
