@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { AiOutlineCheckCircle } from "react-icons/ai";
+import { MdCheckCircleOutline, MdErrorOutline } from "react-icons/md";
 
-const VerifyCode = ({email,setStep}) => {
+const VerifyCode = ({ email, setStep }) => {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [resendTimer, setResendTimer] = useState(30); 
+  const [resendTimer, setResendTimer] = useState(30);
+  const [responseMessage, setResponseMessage] = useState('')
+  const [responseStatus, setResponseStatus] = useState(false)
 
   // countdown for resend
   useEffect(() => {
@@ -16,61 +19,67 @@ const VerifyCode = ({email,setStep}) => {
     }
   }, [resendTimer]);
 
-  const handleVerify =async (e) => {
-     e.preventDefault();
-    
+  const handleVerify = async (e) => {
+    e.preventDefault();
+
     if (otp.length !== 6) {
       setError("Please enter the 6-digit code.");
-      setMessage("");
+      setResponseMessage("")
       return;
     }
     setError("");
     try {
-        const response=await fetch(`${import.meta.env.VITE_API_URL}/auth/verify-otp`,
-            {
-                method:'POST',
-                headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({email,otp})
-            }
-        );
-
-        const result=await response.json();
-        if(result.success){
-              setMessage(result.message)
-              setStep(3)
-        }else{
-              setMessage(result.message)
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/verify-otp`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp })
         }
+      );
+
+      const result = await response.json();
+      if (result.success) {
+        setResponseStatus(result.success);
+        setResponseMessage(result.message);
+        setStep(3)
+      } else {
+        setResponseStatus(result.success);
+        setResponseMessage(result.message);
+      }
     } catch (error) {
-        setMessage("Something went wrong. Try later!")
+      setResponseStatus(false);
+      setResponseMessage('Something went wrong. Try again');
     }
-   
+
   };
 
-  const handleResend =async () => {
-    if (resendTimer > 0) return; 
+  const handleResend = async () => {
+    if (resendTimer > 0) return;
     setOtp("");
     setError("");
-     try {
-        const response=await fetch(`${import.meta.env.VITE_API_URL}/auth/resend-otp`,
-            {
-                method:'POST',
-                headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({email})
-            }
-        );
-
-        const result=await response.json();
-        if(result.success){
-              setMessage(`A new code has been sent to your ${email}.`);
-        }else{
-              setMessage(result.message)
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/resend-otp`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
         }
-        setResendTimer(30);
+      );
+
+      const result = await response.json();
+      if (result.success) {
+        setResponseStatus(result.success);
+        setResponseMessage('A new code has been sent');
+      } else {
+        setResponseStatus(result.success);
+        setResponseMessage(result.message);
+      }
+      setResendTimer(30);
     } catch (error) {
-        setMessage("Something went wrong. Try later!")
+      setResponseStatus(false);
+      setResponseMessage('Something went wrong. Try again');
     }
-    
+
   };
 
 
@@ -94,7 +103,19 @@ const VerifyCode = ({email,setStep}) => {
         </p>
       </motion.div>
 
-    
+      {(responseMessage && responseStatus === true) && (
+        <div className="w-full max-w-md mx-auto flex items-center gap-2 border border-green-300 bg-green-50 text-green-700 rounded-xl px-4 py-3 shadow-sm">
+          <MdCheckCircleOutline className="text-green-500 text-lg flex-shrink-0" />
+          <span className="text-sm font-medium">{responseMessage}</span>
+        </div>
+      )}
+      {(responseMessage && responseStatus === false) && (
+        <div className="w-full max-w-md mx-auto flex items-center gap-2 border border-red-300 bg-red-50 text-red-700 rounded-xl px-4 py-3 shadow-sm">
+          <MdErrorOutline className="text-red-500 text-lg flex-shrink-0" />
+          <span className="text-sm font-medium">{responseMessage}</span> </div>
+      )}
+
+
       <div className="space-y-5 w-full max-w-md">
         <div>
           <label className="block text-sm font-medium mb-1">Enter Code*</label>
@@ -136,11 +157,10 @@ const VerifyCode = ({email,setStep}) => {
             type="button"
             onClick={handleResend}
             disabled={resendTimer > 0}
-            className={`font-medium ${
-              resendTimer > 0
-                ? "text-gray-400 cursor-not-allowed"
-                : "text-indigo-500 hover:underline"
-            }`}
+            className={`font-medium ${resendTimer > 0
+              ? "text-gray-400 cursor-not-allowed"
+              : "text-indigo-500 hover:underline"
+              }`}
           >
             Resend Code
           </button>
@@ -149,9 +169,7 @@ const VerifyCode = ({email,setStep}) => {
           )}
         </div>
 
-        {message && (
-          <p className="text-green-500 text-sm mt-2 text-center">{message}</p>
-        )}
+
       </div>
     </div>
   );

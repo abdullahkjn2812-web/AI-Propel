@@ -54,23 +54,23 @@ const Navbar = () => {
     getProfile();
   }, []);
 
-  const handleLogout =async () => {
-      try {
-        const response=await fetch(`${import.meta.env.VITE_API_URL}/auth/signout`,
-          {
-            method:'GET',
-          }
-        )
-
-        const result=await response.json();
-        if(result.success){
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          window.location.reload();
+  const handleLogout = async () => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/signout`,
+        {
+          method: 'GET',
         }
-      } catch (error) {
-        
+      )
+
+      const result = await response.json();
+      if (result.success) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.reload();
       }
+    } catch (error) {
+
+    }
   }
 
   const handleClickOnUsername = () => {
@@ -142,12 +142,16 @@ const Navbar = () => {
           )}
 
           {isSignin && (
-            <div className="hidden md:block">
+            <div className="hidden md:block space-x-2">
               <span
                 onClick={handleClickOnUsername}
-                className="text-slate-600 mr-4 hover:cursor-pointer hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-500 hover:text-white px-4 py-2 rounded-md text-sm font-medium"
+                className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent
+             px-4 py-2 rounded-md text-sm font-semibold
+             border border-transparent hover:shadow-sm
+              hover:from-indigo-500 hover:to-purple-600 hover:bg-gradient-to-r hover:border-purple-400
+             transition-all duration-300 ease-in-out cursor-pointer"
               >
-                {username}
+                Hello, {username}
               </span>
               {showUserCard && (
                 <div className="absolute top-13 right-7 transition-all ease-in-out duration-500">
@@ -155,7 +159,7 @@ const Navbar = () => {
                 </div>
               )}
               <NavLink
-                to=""
+                to="/dashboard"
                 className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
               >
                 Dashboard
@@ -168,7 +172,7 @@ const Navbar = () => {
           {/* Mobile hamburger */}
           <div className="md:hidden">
             <button
-              onClick={() => {setMobileOpen(!mobileOpen); setShowUserCard(false)}}
+              onClick={() => { setMobileOpen(!mobileOpen); setShowUserCard(false) }}
               className="text-slate-700 focus:outline-none"
             >
               {mobileOpen ? <AiOutlineClose size={24} /> : <AiOutlineMenu size={24} />}
@@ -230,9 +234,13 @@ const Navbar = () => {
               <>
                 <span
                   onClick={handleClickOnUsername}
-                  className="block text-slate-600 mr-4 hover:cursor-pointer hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-500 hover:text-white px-4 py-2 rounded-md text-sm font-medium"
+                  className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent
+             px-4 py-2 rounded-md text-sm font-semibold
+             border border-transparent hover:shadow-sm
+              hover:from-indigo-500 hover:to-purple-600 hover:bg-gradient-to-r hover:border-purple-400
+             transition-all duration-300 ease-in-out cursor-pointer"
                 >
-                  {username}
+                  Hello, {username}
                 </span>
                 {showUserCard && (
                   <div className="absolute top-2 right-1 transition-all ease-in-out duration-500">
@@ -240,7 +248,7 @@ const Navbar = () => {
                   </div>
                 )}
                 <NavLink
-                  to="/auth/signup"
+                  to="/dashboard"
                   onClick={() => setMobileOpen(false)}
                   className="block bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:from-indigo-600 hover:to-purple-600"
                 >
