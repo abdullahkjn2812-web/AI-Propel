@@ -1,19 +1,34 @@
+import ChatUserPrompt from "./ChatUserPrompt";
+import ChatBotResponse from "./ChatBotResponse";
+import { useState } from "react";
 
-
-const Chats = ({ chats }) => {
+const Chats = ({ chats,setMessages}) => {
+    const [activeChat,setIsActiveChat]=useState();
     const handleSelectChat = (idx) => {
-        console.log(chats[idx])
+        setIsActiveChat(idx)
+        setMessages([])
+        chats[idx].prompts.map((prompt, index) => {
+            const userPrompt = <ChatUserPrompt key={index + '-user'} text={prompt.userPrompt} />;
+            setMessages((prev) => (
+                [...prev, userPrompt]
+            ))
+            const botResponse = <ChatBotResponse key={index + '-bot'} text={prompt.botResponse} />;
+            setMessages((prev) => (
+                [...prev, botResponse]
+            ))
+             return
+        })
     }
     return (
 
         <div className="">
             {
-                chats.map((chat, idx) => (
+                chats.reverse().map((chat, idx) => (
                     <button
                         key={idx}
                         onClick={() => handleSelectChat(idx)}
                         className={`flex w-full items-center space-x-3 rounded-lg cursor-pointer px-3 py-2  text-left text-sm font-normal transition-colors
-      ${false
+      ${activeChat==idx
                                 ? 'bg-slate-200 text-black'
                                 : 'text-black hover:bg-slate-100'
                             }`}

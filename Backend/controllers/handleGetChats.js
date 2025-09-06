@@ -10,7 +10,7 @@ const handleGetChats = async (req, res) => {
         const chats = await Chat.find({ user_id: user.id });
 
         if (chats.length > 0) {
-            return res.json({ success: true, chats: chats });
+            return res.json({ success: true, chats: chats.reverse() });
         }
 
         return res.json({ success: false, message: 'Chats not found' })

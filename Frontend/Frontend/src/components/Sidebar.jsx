@@ -17,7 +17,15 @@ const SidebarItem = ({ feature, isActive, onClick }) => (
 );
 
 
-const Sidebar = ({ features, activeFeature, setActiveFeature,chats }) => {
+const Sidebar = ({ features, activeFeature, setActiveFeature,
+    chats, setMessages, setSavePrompts }) => {
+
+   const handleNewValidation=()=>{
+      setMessages([]);
+      setSavePrompts({ uid: crypto.randomUUID(), prompts: [] })
+   }
+
+
     return (
         <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 p-4">
             {/* Header */}
@@ -28,7 +36,7 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,chats }) => {
             </div>
 
             {/* Action Button */}
-            <button className="mb-6 flex w-full items-center justify-center space-x-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200">
+            <button onClick={handleNewValidation} className="mb-6 flex w-full items-center justify-center space-x-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200">
                 <PlusIcon className="h-5 w-5" />
                 <span>New Validation</span>
             </button>
@@ -39,7 +47,11 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,chats }) => {
                         key={index}
                         feature={feature}
                         isActive={activeFeature === index}
-                        onClick={() => setActiveFeature(index)}
+                        onClick={() => {
+                            setActiveFeature(index);
+                            setSavePrompts({ uid: crypto.randomUUID(), prompts: [] })
+                        }}
+
                     />
                 ))}
             </nav>
@@ -47,9 +59,9 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,chats }) => {
             {/* Chat History */}
             <div className='mt-5 text-slate-400 cursor-default'>Chats</div>
             <div id='chatarea' className='flex-grow pr-2 overflow-y-scroll'>
-                 <Chats chats={chats} />
+                <Chats chats={chats} setMessages={setMessages} />
             </div>
-            
+
 
 
             {/* Footer */}

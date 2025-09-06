@@ -182,6 +182,8 @@ export default function Dashboard({ username, email }) {
                 activeFeature={activeFeature}
                 setActiveFeature={setActiveFeature}
                 chats={chats}
+                setMessages={setMessages}
+                setSavePrompts={setSavePrompts}
             />
 
             {/* --- Main Content --- */}
