@@ -9,10 +9,11 @@ import {
     DocumentIcon,
     XMarkIcon
 } from '@heroicons/react/24/outline';
-import React, { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import DashboardUserCard from './DashboardUserCard';
 import UserProfile from './UserProfile';
-import Chat from './Chat';
+import ChatUserPrompt from './ChatUserPrompt';
+import ChatBotResponse from './ChatBotResponse';
 
 // --- Main Conversational UI Component ---
 export default function Dashboard({ username, email }) {
@@ -23,15 +24,13 @@ export default function Dashboard({ username, email }) {
         { icon: ChatBubbleLeftRightIcon, title: 'Interactive AI Chatbot', description: 'Your guide for refining ideas and patenting.', suggestions: ['What are the first steps to patent an idea?', 'Explain the difference between a utility and a design patent.', 'How can I improve my invention description?'] },
     ];
 
-    const [activeFeature, setActiveFeature] = React.useState(0);
-    const [files, setFiles] = React.useState([]);
-    const fileInputRef = React.useRef(null);
-    const textareaRef = React.useRef(null);
-    const [isShowDashboardUserCard, setIsShowDashboardUserCard] = React.useState(false);
-
-
-    // --- FIX #1: State for controlled textarea ---
-    const [inputValue, setInputValue] = React.useState('');
+    const [activeFeature, setActiveFeature] = useState(0);
+    const [files, setFiles] = useState([]);
+    const fileInputRef = useRef(null);
+    const textareaRef = useRef(null);
+    const [isShowDashboardUserCard, setIsShowDashboardUserCard] = useState(false);
+    const [inputValue, setInputValue] = useState('');
+    const [messages, setMessages] = useState([]);
 
     const handleFileSelect = (event) => {
         const chosenFiles = Array.from(event.target.files);
@@ -42,7 +41,7 @@ export default function Dashboard({ username, email }) {
     };
 
     // Auto-resize textarea - now depends on the inputValue state
-    React.useEffect(() => {
+    useEffect(() => {
         if (textareaRef.current) {
             textareaRef.current.style.height = 'auto';
             textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
@@ -50,6 +49,11 @@ export default function Dashboard({ username, email }) {
     }, [inputValue]); // Effect now correctly runs when inputValue changes
 
     const Icon = features[activeFeature].icon;
+
+
+    useEffect(()=>{
+       setMessages([])
+    },[activeFeature])
 
     const handleLogout = async () => {
         try {
@@ -72,6 +76,25 @@ export default function Dashboard({ username, email }) {
 
     const handleDashboardUserCard = () => {
         setIsShowDashboardUserCard(!isShowDashboardUserCard);
+    }
+
+    const handlePrompt = () => {
+        if (inputValue.length == 0) {
+            return;
+        }
+
+        const newUserPrompt = <ChatUserPrompt key={messages.length} text={inputValue} />;
+        setMessages((prev) => (
+            [...prev, newUserPrompt]
+        ))
+
+        setInputValue('');
+        const newBotResponse = <ChatBotResponse key={messages.length + 1} text={'Hi, Welcome to AI Propel. How i assist you today?'} />
+        setTimeout(() => {
+            setMessages((prev) => (
+                [...prev, newBotResponse]
+            ))
+        }, 1000);
     }
 
     return (
@@ -127,31 +150,51 @@ export default function Dashboard({ username, email }) {
                     }
                 </div>
 
-                <div>
-                    <Chat />
-                </div>
-
-                <div className="flex-1 flex flex-col items-center justify-center p-8 overflow-y-auto">
-                    <div className="text-center">
-                        <div className="w-16 h-16 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center mx-auto mb-4">
-
-                            <Icon className="h-8 w-8 text-white" />
-                        </div>
-                        <h2 className="text-3xl font-bold text-slate-800">{features[activeFeature].title}</h2>
-                        <p className="text-slate-500 mt-2">{features[activeFeature].description}</p>
+                {messages.length > 0 && (
+                    <div className='pl-5 '>
+                        <span className='bg-slate-100 hover:bg-slate-300 
+                        cursor-default px-2  py-1 text-sm rounded-2xl transition-all duration-300 ease-linear'>
+                            {features[activeFeature].title}
+                        </span>
                     </div>
+                )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-12 max-w-3xl w-full">
-                        {features[activeFeature].suggestions.slice(0, 2).map((suggestion, i) => (
-                            <div key={i} className="bg-slate-100 p-4 rounded-lg border border-slate-200 text-left text-sm text-slate-700 hover:bg-slate-200 cursor-pointer">
-                                {suggestion}
+
+                {/* Chat area */}
+                {messages.length > 0 && (
+                    <div id='chatarea' className='h-[70%] mt-10 overflow-y-scroll'>
+                        {
+                            messages.map((message) => (
+                                message
+                            ))
+                        }
+                    </div>
+                )}
+
+                {messages.length == 0 && (
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 overflow-y-auto">
+
+                        <div className="text-center">
+                            <div className="w-16 h-16 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center mx-auto mb-4">
+
+                                <Icon className="h-8 w-8 text-white" />
                             </div>
-                        ))}
+                            <h2 className="text-3xl font-bold text-slate-800">{features[activeFeature].title}</h2>
+                            <p className="text-slate-500 mt-2">{features[activeFeature].description}</p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-12 max-w-3xl w-full">
+                            {features[activeFeature].suggestions.slice(0, 2).map((suggestion, i) => (
+                                <div key={i} className="bg-slate-100 p-4 rounded-lg border border-slate-200 text-left text-sm text-slate-700 hover:bg-slate-200 cursor-pointer">
+                                    {suggestion}
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {/* --- Chat Input Area --- */}
-                <div className="p-4 w-full bg-white border-t border-slate-200">
+                <div className="absolute bottom-2 p-4 w-full">
                     <div className="max-w-3xl mx-auto">
                         {files.length > 0 && (
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 mb-2">
@@ -182,7 +225,7 @@ export default function Dashboard({ username, email }) {
                                 className="flex-1 bg-transparent focus:outline-none resize-none max-h-48 text-slate-800 placeholder-slate-400 px-2"
                             ></textarea>
                             <button
-                                // --- FIX #2: Disable button when there is no input ---
+                                onClick={handlePrompt}
                                 disabled={!inputValue.trim() && files.length === 0}
                                 className="p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:bg-indigo-300 disabled:cursor-not-allowed"
                             >

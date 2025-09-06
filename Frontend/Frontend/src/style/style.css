@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+/* Target the scrollbar within the chatarea element */
+
+/* For Webkit-based browsers (Chrome, Safari, Edge) */
+#chatarea::-webkit-scrollbar {
+  width: 8px; /* Width of the scrollbar */
+}
+
+#chatarea::-webkit-scrollbar-track {
+  background: transparent; /* Makes the track invisible */
+}
+
+#chatarea::-webkit-scrollbar-thumb {
+  background-color: #e2e8f0; /* This is the hex code for slate-500 */
+  border-radius: 20px;     /* Rounds the corners of the scrollbar thumb */
+
+}
+
+
+#chatarea::-webkit-scrollbar-button{
+    display: none;
+}
