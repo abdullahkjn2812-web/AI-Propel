@@ -14,6 +14,7 @@ import DashboardUserCard from './DashboardUserCard';
 import UserProfile from './UserProfile';
 import ChatUserPrompt from './ChatUserPrompt';
 import ChatBotResponse from './ChatBotResponse';
+import Sidebar from './Sidebar';
 
 // --- Main Conversational UI Component ---
 export default function Dashboard({ username, email }) {
@@ -31,6 +32,9 @@ export default function Dashboard({ username, email }) {
     const [isShowDashboardUserCard, setIsShowDashboardUserCard] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [messages, setMessages] = useState([]);
+    const [savePrompts, setSavePrompts] = useState({ uid: crypto.randomUUID(), prompts: [] })
+    const [chats, setChats] = useState([])
+
 
     const handleFileSelect = (event) => {
         const chosenFiles = Array.from(event.target.files);
@@ -46,14 +50,14 @@ export default function Dashboard({ username, email }) {
             textareaRef.current.style.height = 'auto';
             textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
         }
-    }, [inputValue]); // Effect now correctly runs when inputValue changes
+    }, [inputValue]);
 
     const Icon = features[activeFeature].icon;
 
 
-    useEffect(()=>{
-       setMessages([])
-    },[activeFeature])
+    useEffect(() => {
+        setMessages([])
+    }, [activeFeature])
 
     const handleLogout = async () => {
         try {
@@ -78,57 +82,107 @@ export default function Dashboard({ username, email }) {
         setIsShowDashboardUserCard(!isShowDashboardUserCard);
     }
 
-    const handlePrompt = () => {
-        if (inputValue.length == 0) {
-            return;
+    useEffect(() => {
+        async function getChats() {
+            const token = localStorage.getItem('token')
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/get-chats`,
+                {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                }
+            )
+
+            const result=await response.json();
+            if(result.success){
+                setChats(result.chats)
+            }else{
+                setChats([])
+            }
         }
 
-        const newUserPrompt = <ChatUserPrompt key={messages.length} text={inputValue} />;
+        getChats();
+    },[])
+
+
+    const addPrompt = (userPrompt, botResponse) => {
+        return new Promise((resolve, reject) => {
+            setSavePrompts(prevState => {
+                try {
+                    const newPrompt = { userPrompt, botResponse };
+
+                    const newPromptsState = {
+                        ...prevState,
+                        prompts: [...prevState.prompts, newPrompt]
+                    };
+
+                    resolve(newPromptsState);
+                    return newPromptsState;
+                } catch (err) {
+                    reject(err);
+                    return prevState;
+                }
+            });
+        });
+    };
+
+
+    const handlePrompt = async (suggestion) => {
+        let userPrompt = '';
+
+        if (inputValue.length == 0 && suggestion.length == 0) {
+            return;
+        } else if (inputValue.length == 0 && suggestion.length > 0) {
+            userPrompt = suggestion;
+        } else if (inputValue.length > 0 && suggestion.length == 0) {
+            userPrompt = inputValue;
+        }
+
+        const newUserPrompt = <ChatUserPrompt key={messages.length} text={userPrompt} />;
         setMessages((prev) => (
             [...prev, newUserPrompt]
         ))
 
         setInputValue('');
-        const newBotResponse = <ChatBotResponse key={messages.length + 1} text={'Hi, Welcome to AI Propel. How i assist you today?'} />
+        const botResponse = 'Hi, Welcome to AI Propel. How may I assist you today?';
+        const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} />;
         setTimeout(() => {
             setMessages((prev) => (
                 [...prev, newBotResponse]
             ))
         }, 1000);
+
+        const updatedSavePrompts = await addPrompt(userPrompt, botResponse);
+
+        try {
+            const token = localStorage.getItem('token')
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/save-chats`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ savePrompts: updatedSavePrompts })
+                }
+            )
+        } catch (error) {
+
+        }
+
     }
 
     return (
         <div className="bg-white text-slate-800 flex h-screen font-sans">
             {/* --- Sidebar --- */}
-            <aside className="w-64 flex-shrink-0 bg-slate-50 border-r border-slate-200 p-4 flex flex-col">
-                <div className="flex items-center justify-between mb-6">
-                    <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">
-                        AI Propel
-                    </h1>
-                </div>
-                <a href="#" className="flex items-center justify-center space-x-2 w-full mb-6 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-200 transition-colors">
-                    <PlusIcon className="h-5 w-5" />
-                    <span>New Validation</span>
-                </a>
-                <nav className="space-y-1 flex-grow overflow-y-auto">
-                    {features.map((feature, index) => (
-                        <a
-                            key={index}
-                            href="#"
-                            onClick={(e) => { e.preventDefault(); setActiveFeature(index); }}
-                            className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors text-sm font-medium
-                ${activeFeature === index ? 'bg-slate-200 text-slate-900' : 'text-slate-600 hover:bg-slate-100'}`
-                            }
-                        >
-                            <feature.icon className="h-5 w-5 flex-shrink-0" />
-                            <span className="truncate">{feature.title}</span>
-                        </a>
-                    ))}
-                </nav>
-                <div className="text-center text-xs text-slate-400 pt-4">
-                    <p>&copy; {new Date().getFullYear()} AI Propel</p>
-                </div>
-            </aside>
+            <Sidebar
+                features={features}
+                activeFeature={activeFeature}
+                setActiveFeature={setActiveFeature}
+                chats={chats}
+            />
 
             {/* --- Main Content --- */}
             <main className="flex-1 flex flex-col relative">
@@ -162,8 +216,9 @@ export default function Dashboard({ username, email }) {
 
                 {/* Chat area */}
                 {messages.length > 0 && (
-                    <div id='chatarea' className='h-[70%] mt-10 overflow-y-scroll'>
+                    <div id='chatarea' className='h-[65%] mt-6 overflow-y-scroll'>
                         {
+
                             messages.map((message) => (
                                 message
                             ))
@@ -185,7 +240,7 @@ export default function Dashboard({ username, email }) {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-12 max-w-3xl w-full">
                             {features[activeFeature].suggestions.slice(0, 2).map((suggestion, i) => (
-                                <div key={i} className="bg-slate-100 p-4 rounded-lg border border-slate-200 text-left text-sm text-slate-700 hover:bg-slate-200 cursor-pointer">
+                                <div key={i} onClick={() => handlePrompt(suggestion)} className="bg-slate-100 p-4 rounded-lg border border-slate-200 text-left text-sm text-slate-700 hover:bg-slate-200 cursor-pointer">
                                     {suggestion}
                                 </div>
                             ))}
@@ -225,7 +280,7 @@ export default function Dashboard({ username, email }) {
                                 className="flex-1 bg-transparent focus:outline-none resize-none max-h-48 text-slate-800 placeholder-slate-400 px-2"
                             ></textarea>
                             <button
-                                onClick={handlePrompt}
+                                onClick={() => handlePrompt('')}
                                 disabled={!inputValue.trim() && files.length === 0}
                                 className="p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:bg-indigo-300 disabled:cursor-not-allowed"
                             >

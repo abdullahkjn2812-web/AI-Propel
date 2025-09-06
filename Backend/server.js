@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import { Authentication } from './routes/authentication.js';
+import { Chat } from './routes/chats.js';
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -30,6 +31,7 @@ mongoose.connect(mongoURI, {
     .catch(err => console.error('MongoDB connection error:', err));
 
 app.use('/api', Authentication);
+app.use('/api',Chat)
 
 // Example route
 app.get('/', (req, res) => {
