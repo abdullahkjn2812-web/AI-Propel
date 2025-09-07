@@ -4,6 +4,7 @@ import AuthLayout from "../components/AuthLayout";
 import { motion } from "framer-motion";
 import { MdErrorOutline, MdCheckCircleOutline } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import LoaderIcon from "../components/LoaderIcon";
 
 
 const CreateNewPasswordPage = () => {
@@ -16,7 +17,8 @@ const CreateNewPasswordPage = () => {
     const [showConfirm, setShowConfirm] = useState(false);
     const [errors, setErrors] = useState({ password: '', confirm: '' });
     const [serverResponseMsg, setServerResponseMsg] = useState('');
-    const [responseStatus, setResponseStatus] = useState(false)
+    const [responseStatus, setResponseStatus] = useState(false);
+    const [isResponse,setIsResponse]=useState(true)
     const navigate=useNavigate();
 
 
@@ -50,6 +52,7 @@ const CreateNewPasswordPage = () => {
         }
 
         try {
+            setIsResponse(false)
             const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/create-new-password`,
                 {
                     method: 'POST',
@@ -58,7 +61,7 @@ const CreateNewPasswordPage = () => {
                     body: JSON.stringify({ password, confirm })
                 }
             )
-
+            setIsResponse(true)
             const result = await response.json();
             if (result.success) {
                 setResponseStatus(result.success)
@@ -68,6 +71,7 @@ const CreateNewPasswordPage = () => {
                 setServerResponseMsg(result.message);
             }
         } catch (error) {
+            setIsResponse(true)
             setResponseStatus(false)
             setServerResponseMsg('Something went wrong. Try again!')
         }
@@ -176,9 +180,9 @@ const CreateNewPasswordPage = () => {
                         onClick={handleSave}
                         className="w-full py-2 rounded-lg text-white font-medium 
                         bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 
-                        shadow-md transition"
+                        shadow-md transition flex justify-center"
                     >
-                        Save
+                        {isResponse?'Save':<LoaderIcon color='border-white' />}
                     </motion.button>
                 )
                 }

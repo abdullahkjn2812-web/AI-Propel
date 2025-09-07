@@ -5,6 +5,7 @@ import logo from "../assets/logo.png";
 import { AiOutlineCheckCircle } from "react-icons/ai";
 import { useNavigate } from "react-router-dom";
 import { MdCheckCircleOutline, MdErrorOutline } from "react-icons/md";
+import LoaderIcon from "../components/LoaderIcon";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -12,6 +13,7 @@ export default function ForgotPassword() {
   const [error, setError] = useState("");
   const [responseMessage, setResponseMessage] = useState('')
   const [responseStatus, setResponseStatus] = useState(false)
+  const [isResponse, setIsResponse] = useState(true)
   const navigate = useNavigate();
 
   const validate = () => {
@@ -30,14 +32,15 @@ export default function ForgotPassword() {
       setError("");
       setResponseMessage("")
       try {
+        setIsResponse(false)
         const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/reset-link`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({email})
+            body: JSON.stringify({ email })
           }
         )
-
+        setIsResponse(true)
         const result = await response.json();
         if (result.success) {
           setResponseStatus(result.success);
@@ -47,6 +50,7 @@ export default function ForgotPassword() {
           setResponseMessage(result.message);
         }
       } catch (error) {
+        setIsResponse(true)
         setResponseStatus(false);
         setResponseMessage('Something went wrong. Try again');
       }
@@ -74,15 +78,15 @@ export default function ForgotPassword() {
         </p>
       </motion.div>
       {(responseMessage && responseStatus === true) && (
-        <div className="w-full max-w-md mx-auto flex items-center gap-2 border border-green-300 bg-green-50 text-green-700 rounded-xl px-4 py-3 shadow-sm">
+        <div className="w-full max-w-md mx-auto flex items-center mb-2 gap-2 border border-green-300 bg-green-50 text-green-700 rounded-xl px-4 py-3 shadow-sm">
           <MdCheckCircleOutline className="text-green-500 text-lg flex-shrink-0" />
           <span className="text-sm font-medium">{responseMessage}</span>
         </div>
       )}
       {(responseMessage && responseStatus === false) && (
-        <div className="w-full max-w-md mx-auto flex items-center gap-2 border border-red-300 bg-red-50 text-red-700 rounded-xl px-4 py-3 shadow-sm">
-           <MdErrorOutline className="text-red-500 text-lg flex-shrink-0" /> 
-           <span className="text-sm font-medium">{responseMessage}</span> </div>
+        <div className="w-full max-w-md mx-auto flex items-center mb-2 gap-2 border border-red-300 bg-red-50 text-red-700 rounded-xl px-4 py-3 shadow-sm">
+          <MdErrorOutline className="text-red-500 text-lg flex-shrink-0" />
+          <span className="text-sm font-medium">{responseMessage}</span> </div>
       )}
 
       {/* Form */}
@@ -114,12 +118,12 @@ export default function ForgotPassword() {
         <motion.button
           whileTap={{ scale: 0.97 }}
           type="submit"
-          className="w-full py-2 rounded-lg text-white font-medium 
+          className="w-full py-2 rounded-lg flex justify-center text-white font-medium 
           bg-gradient-to-r from-indigo-500 to-purple-500 
           hover:from-indigo-600 hover:to-purple-600 
           shadow-md transition"
         >
-          Send Reset Link
+          {isResponse?'Send Reset Link':<LoaderIcon color='border-white' />}
         </motion.button>
 
         {message && (

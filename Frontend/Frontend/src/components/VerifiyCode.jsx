@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { AiOutlineCheckCircle } from "react-icons/ai";
 import { MdCheckCircleOutline, MdErrorOutline } from "react-icons/md";
+import LoaderIcon from "./LoaderIcon";
 
 const VerifyCode = ({ email, setStep }) => {
   const [otp, setOtp] = useState("");
@@ -10,6 +11,8 @@ const VerifyCode = ({ email, setStep }) => {
   const [resendTimer, setResendTimer] = useState(30);
   const [responseMessage, setResponseMessage] = useState('')
   const [responseStatus, setResponseStatus] = useState(false)
+  const [isResponse,setIsResponse]=useState(true)
+  const [isResponseResend,setIsResponseResend]=useState(true)
 
   // countdown for resend
   useEffect(() => {
@@ -21,7 +24,7 @@ const VerifyCode = ({ email, setStep }) => {
 
   const handleVerify = async (e) => {
     e.preventDefault();
-
+    setResponseMessage('');
     if (otp.length !== 6) {
       setError("Please enter the 6-digit code.");
       setResponseMessage("")
@@ -29,6 +32,7 @@ const VerifyCode = ({ email, setStep }) => {
     }
     setError("");
     try {
+      setIsResponse(false)
       const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/verify-otp`,
         {
           method: 'POST',
@@ -36,7 +40,7 @@ const VerifyCode = ({ email, setStep }) => {
           body: JSON.stringify({ email, otp })
         }
       );
-
+      setIsResponse(true)
       const result = await response.json();
       if (result.success) {
         setResponseStatus(result.success);
@@ -47,6 +51,7 @@ const VerifyCode = ({ email, setStep }) => {
         setResponseMessage(result.message);
       }
     } catch (error) {
+      setIsResponse(true)
       setResponseStatus(false);
       setResponseMessage('Something went wrong. Try again');
     }
@@ -57,7 +62,9 @@ const VerifyCode = ({ email, setStep }) => {
     if (resendTimer > 0) return;
     setOtp("");
     setError("");
+    setResponseMessage('');
     try {
+      setIsResponseResend(false)
       const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/resend-otp`,
         {
           method: 'POST',
@@ -65,7 +72,7 @@ const VerifyCode = ({ email, setStep }) => {
           body: JSON.stringify({ email })
         }
       );
-
+      setIsResponseResend(true)
       const result = await response.json();
       if (result.success) {
         setResponseStatus(result.success);
@@ -76,13 +83,12 @@ const VerifyCode = ({ email, setStep }) => {
       }
       setResendTimer(30);
     } catch (error) {
+      setIsResponseResend(true)
       setResponseStatus(false);
       setResponseMessage('Something went wrong. Try again');
     }
 
   };
-
-
 
   return (
     <div className="flex flex-col items-center w-full px-4">
@@ -146,10 +152,10 @@ const VerifyCode = ({ email, setStep }) => {
           className="w-full py-2 rounded-lg text-white font-medium 
           bg-gradient-to-r from-indigo-500 to-purple-500 
           hover:from-indigo-600 hover:to-purple-600 
-          shadow-md transition"
+          shadow-md transition flex justify-center"
           onClick={handleVerify}
         >
-          Verify Code
+          {isResponse?'Verify Code':<LoaderIcon color='border-white' />}          
         </motion.button>
 
         <div className="flex justify-center items-center gap-2 text-sm mt-2">
@@ -162,7 +168,7 @@ const VerifyCode = ({ email, setStep }) => {
               : "text-indigo-500 hover:underline"
               }`}
           >
-            Resend Code
+            {isResponseResend?'Resend Code':<LoaderIcon color='border-slate-500'/>}
           </button>
           {resendTimer > 0 && (
             <span className="text-gray-500">({resendTimer}s)</span>

@@ -282,7 +282,7 @@ const handleResetLink = async (req, res) => {
         }
 
 
-        return res.json({ success: true, message: 'Reset link sent' })
+        return res.json({ success: true, message: 'Reset link sent. Please check your inbox.' })
     } catch (error) {
         return res.json({ success: false, message: 'Internal server error' })
     }

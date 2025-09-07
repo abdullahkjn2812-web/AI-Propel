@@ -7,10 +7,11 @@ import Navbar from "./Navbar";
 import { NavLink } from "react-router-dom";
 import VerifyCode from "./VerifiyCode";
 import { useNavigate } from "react-router-dom";
+import LoaderIcon from "./LoaderIcon";
 
 export default function SignUp() {
     const [step, setStep] = useState(1);
-    const navigate=useNavigate();
+    const navigate = useNavigate();
 
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
@@ -19,6 +20,7 @@ export default function SignUp() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
     const [errors, setErrors] = useState({});
+    const [isResponse, setIsResponse] = useState(true)
 
     const emailRegex = /^\S+@\S+\.\S+$/;
     const passwordRegex =
@@ -73,54 +75,58 @@ export default function SignUp() {
 
     const handleSignup = async () => {
         try {
+            setIsResponse(false)
             const response = await fetch(`${import.meta.env.VITE_API_URL}/user-signup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, email, password, confirm }),
             });
-
+            setIsResponse(true)
             if (!response.ok) {
                 alert(result.message);
             }
 
             const result = await response.json();
             if (result.success) {
-                localStorage.setItem('token',result.token)
+                localStorage.setItem('token', result.token)
                 navigate('/')
             } else {
                 alert(result.message);
             }
         } catch (error) {
+            setIsResponse(true)
             alert('An error occurred. Please try again later.');
         }
     }
 
-    const handleSendOTP =async () => {
-         try {
+    const handleSendOTP = async () => {
+        try {
+            setIsResponse(false)
             const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/send-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email }),
             });
+            setIsResponse(true)
             const result = await response.json();
-            if(result.success){
+            if (result.success) {
                 setStep(2);
-            }else{
-              alert('not send')
+            } else {
+                alert('not send')
             }
-         } catch (error) {
-            
-         }
+        } catch (error) {
+            setIsResponse(true)
+        }
     }
 
 
     const handleNext = (e) => {
         e.preventDefault();
-        if(errors.email) return
-       
+        if (errors.email) return
+
         if (validateStep()) {
-            if (step < 4 && step!==1) setStep(step + 1);
-            else if(step===1){
+            if (step < 4 && step !== 1) setStep(step + 1);
+            else if (step === 1) {
                 handleSendOTP();
             }
             else {
@@ -273,11 +279,15 @@ export default function SignUp() {
                         whileTap={{ scale: 0.97 }}
                         type="submit"
                         onClick={handleNext}
-                        className="w-full py-2 rounded-lg text-white font-medium 
+                        className="w-full py-2 rounded-lg text-white font-medium flex justify-center
             bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 
             shadow-md transition"
                     >
-                        {step < 4 ? "Continue" : "Sign Up"}
+                        {step < 4 ? (
+                            isResponse ? "Continue" : <LoaderIcon color='border-white' />
+                        ) : (
+                            isResponse ? "Sign Up" : <LoaderIcon color='border-white' />
+                        )}
                     </motion.button>
                 )}
             </AuthLayout>

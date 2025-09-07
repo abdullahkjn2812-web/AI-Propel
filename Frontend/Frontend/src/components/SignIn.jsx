@@ -5,13 +5,15 @@ import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import AuthLayout from "./AuthLayout";
 import Navbar from "./Navbar";
 import { MdErrorOutline } from "react-icons/md";
+import LoaderIcon from "./LoaderIcon";
 
 export default function SignIn() {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
-     const [serverResponseMsg, setServerResponseMsg] = useState('');
+    const [serverResponseMsg, setServerResponseMsg] = useState('');
+    const [isResponse, setIsResponse] = useState(true);
 
     const [errors, setErrors] = useState({});
     const emailRegex = /^\S+@\S+\.\S+$/;
@@ -31,6 +33,7 @@ export default function SignIn() {
         e.preventDefault();
         if (validate()) {
             try {
+                setIsResponse(false)
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/user-signin`, {
                     method: "POST",
                     headers: {
@@ -38,7 +41,7 @@ export default function SignIn() {
                     },
                     body: JSON.stringify({ email, password }),
                 });
-
+                setIsResponse(true)
                 const result = await response.json();
                 if (result.success) {
                     localStorage.setItem('token', result.token);
@@ -48,6 +51,7 @@ export default function SignIn() {
                     setServerResponseMsg(result.message);
                 }
             } catch (error) {
+                setIsResponse(true)
                 setServerResponseMsg('Something went wrong. try again!')
             }
         }
@@ -120,10 +124,10 @@ export default function SignIn() {
                     type="submit"
                     onClick={handleSubmit}
                     className="w-full py-2 rounded-lg text-white font-medium 
-        bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 
+        bg-gradient-to-r from-indigo-500 flex justify-center to-purple-500 hover:from-indigo-600 hover:to-purple-600 
         shadow-md transition"
                 >
-                    Sign In
+                    {isResponse ? 'Sign In' : <LoaderIcon color='border-white' />}
                 </motion.button>
             </AuthLayout>
         </div>
