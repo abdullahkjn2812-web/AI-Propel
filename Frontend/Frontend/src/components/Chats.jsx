@@ -1,10 +1,12 @@
 import ChatUserPrompt from "./ChatUserPrompt";
 import ChatBotResponse from "./ChatBotResponse";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const Chats = ({ chats,setMessages}) => {
-    const [activeChat,setIsActiveChat]=useState();
+const Chats = ({ chats, setMessages, activeChat,
+     setIsActiveChat, setSavePrompts, setCurrentChatIndex}) => {
+    
     const handleSelectChat = (idx) => {
+        setCurrentChatIndex(idx)
         setIsActiveChat(idx)
         setMessages([])
         chats[idx].prompts.map((prompt, index) => {
@@ -16,24 +18,27 @@ const Chats = ({ chats,setMessages}) => {
             setMessages((prev) => (
                 [...prev, botResponse]
             ))
-             return
+            return
         })
+        setSavePrompts({uid:chats[idx].uid,prompts:chats[idx].prompts})
     }
     return (
 
         <div className="">
             {
-                chats.reverse().map((chat, idx) => (
+                chats.map((chat, idx) => (
                     <button
                         key={idx}
                         onClick={() => handleSelectChat(idx)}
-                        className={`flex w-full items-center space-x-3 rounded-lg cursor-pointer px-3 py-2  text-left text-sm font-normal transition-colors
-      ${activeChat==idx
+                        className={`relative flex w-full items-center space-x-3 rounded-lg cursor-pointer px-3 py-2  text-left text-sm font-normal transition-colors
+      ${activeChat == idx
                                 ? 'bg-slate-200 text-black'
                                 : 'text-black hover:bg-slate-100'
                             }`}
                     >
-                        <span className="truncate">{chat.prompts[chat.prompts.length-1].userPrompt}</span>
+                        <span className="truncate">{chat.prompts[chat.prompts.length - 1].userPrompt}</span>
+                      {activeChat==idx && <span className="absolute right-2 h-2 w-2 bg-gradient-to-r
+              from-indigo-500 to-purple-500 rounded-full inline-block animate-pulse"></span>}
                     </button>
                 ))
             }

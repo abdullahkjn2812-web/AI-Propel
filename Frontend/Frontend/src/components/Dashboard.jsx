@@ -34,6 +34,9 @@ export default function Dashboard({ username, email }) {
     const [messages, setMessages] = useState([]);
     const [savePrompts, setSavePrompts] = useState({ uid: crypto.randomUUID(), prompts: [] })
     const [chats, setChats] = useState([])
+    const [activeChat, setIsActiveChat] = useState();
+    const [currentChatIndex, setCurrentChatIndex] = useState();
+    const promptFocus = useRef(null);
 
 
     const handleFileSelect = (event) => {
@@ -83,6 +86,12 @@ export default function Dashboard({ username, email }) {
     }
 
     useEffect(() => {
+        if (promptFocus.current) {
+            promptFocus.current.scrollTop = promptFocus.current.scrollHeight;
+        }
+    });
+
+    useEffect(() => {
         async function getChats() {
             const token = localStorage.getItem('token')
             const response = await fetch(`${import.meta.env.VITE_API_URL}/get-chats`,
@@ -95,16 +104,16 @@ export default function Dashboard({ username, email }) {
                 }
             )
 
-            const result=await response.json();
-            if(result.success){
+            const result = await response.json();
+            if (result.success) {
                 setChats(result.chats)
-            }else{
+            } else {
                 setChats([])
             }
         }
 
         getChats();
-    },[])
+    }, [messages])
 
 
     const addPrompt = (userPrompt, botResponse) => {
@@ -131,6 +140,7 @@ export default function Dashboard({ username, email }) {
 
     const handlePrompt = async (suggestion) => {
         let userPrompt = '';
+        setIsActiveChat((currentChatIndex == null || currentChatIndex == undefined) ? 0 : currentChatIndex)
 
         if (inputValue.length == 0 && suggestion.length == 0) {
             return;
@@ -147,7 +157,7 @@ export default function Dashboard({ username, email }) {
 
         setInputValue('');
         const botResponse = 'Hi, Welcome to AI Propel. How may I assist you today?';
-        const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} />;
+        const newBotResponse = <ChatBotResponse  key={messages.length + 1} text={botResponse} />;
         setTimeout(() => {
             setMessages((prev) => (
                 [...prev, newBotResponse]
@@ -184,6 +194,9 @@ export default function Dashboard({ username, email }) {
                 chats={chats}
                 setMessages={setMessages}
                 setSavePrompts={setSavePrompts}
+                setIsActiveChat={setIsActiveChat}
+                activeChat={activeChat}
+                setCurrentChatIndex={setCurrentChatIndex}
             />
 
             {/* --- Main Content --- */}
@@ -218,7 +231,7 @@ export default function Dashboard({ username, email }) {
 
                 {/* Chat area */}
                 {messages.length > 0 && (
-                    <div id='chatarea' className='h-[65%] mt-6 overflow-y-scroll'>
+                    <div id='chatarea' ref={promptFocus} className='h-[65%] mt-6 overflow-y-scroll'>
                         {
 
                             messages.map((message) => (

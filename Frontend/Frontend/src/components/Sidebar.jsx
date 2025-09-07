@@ -5,7 +5,7 @@ import Chats from './Chats';
 const SidebarItem = ({ feature, isActive, onClick }) => (
     <button
         onClick={onClick}
-        className={`flex w-full items-center space-x-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors
+        className={`flex w-full items-center cursor-pointer space-x-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors
       ${isActive
                 ? 'bg-slate-200 text-slate-900'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -18,12 +18,15 @@ const SidebarItem = ({ feature, isActive, onClick }) => (
 
 
 const Sidebar = ({ features, activeFeature, setActiveFeature,
-    chats, setMessages, setSavePrompts }) => {
+    chats, setMessages, setSavePrompts, setIsActiveChat,
+    activeChat, setCurrentChatIndex }) => {
 
-   const handleNewValidation=()=>{
-      setMessages([]);
-      setSavePrompts({ uid: crypto.randomUUID(), prompts: [] })
-   }
+    const handleNewValidation = () => {
+        setMessages([]);
+        setSavePrompts({ uid: crypto.randomUUID(), prompts: [] })
+        setIsActiveChat();
+        setCurrentChatIndex();
+    }
 
 
     return (
@@ -49,9 +52,10 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,
                         isActive={activeFeature === index}
                         onClick={() => {
                             setActiveFeature(index);
-                            setSavePrompts({ uid: crypto.randomUUID(), prompts: [] })
+                            setSavePrompts({ uid: crypto.randomUUID(), prompts: [] });
+                            setIsActiveChat();
+                            setCurrentChatIndex();
                         }}
-
                     />
                 ))}
             </nav>
@@ -59,7 +63,14 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,
             {/* Chat History */}
             <div className='mt-5 text-slate-400 cursor-default'>Chats</div>
             <div id='chatarea' className='flex-grow pr-2 overflow-y-scroll'>
-                <Chats chats={chats} setMessages={setMessages} />
+                <Chats
+                    chats={chats}
+                    setMessages={setMessages}
+                    activeChat={activeChat}
+                    setIsActiveChat={setIsActiveChat}
+                    setSavePrompts={setSavePrompts}
+                    setCurrentChatIndex={setCurrentChatIndex}
+                />
             </div>
 
 
