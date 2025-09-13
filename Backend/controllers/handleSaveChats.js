@@ -1,6 +1,6 @@
 import { Chat } from '../models/chat.js'
 
-const handleSavePrompts = async (req, res) => {
+const handleSaveChats = async (req, res) => {
     try {
         const { savePrompts } = req.body
         const user = req.user;
@@ -31,4 +31,4 @@ const handleSavePrompts = async (req, res) => {
     }
 }
 
-export default handleSavePrompts;
+export default handleSaveChats;

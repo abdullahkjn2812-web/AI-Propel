@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { FiCopy, FiCheck } from 'react-icons/fi';
+import { FiCopy, FiCheck,} from 'react-icons/fi';
 import botLogo from '../assets/logo.png'
 
 const ChatBotResponse = ({ text }) => {
