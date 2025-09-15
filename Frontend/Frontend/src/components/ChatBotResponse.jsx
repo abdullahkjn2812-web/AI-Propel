@@ -7,22 +7,22 @@ const ChatBotResponse = ({ text }) => {
     const [isCopy, setIsCopy] = useState(false)
     const [isCompleted, setIsCompleted] = useState('not')
 
-    useEffect(() => {
-        setDisplayedText('');
+    // useEffect(() => {
+    //     setDisplayedText('');
 
-        let index = -1;
-        const intervalId = setInterval(() => {
-            index++;
-            setDisplayedText((currentText) => currentText + text[index]);
-            if (index == text.length - 1) {
-                setIsCompleted('yes');
-                clearInterval(intervalId);
-            }
-        }, 50);
+    //     let index = -1;
+    //     const intervalId = setInterval(() => {
+    //         index++;
+    //         setDisplayedText((currentText) => currentText + text[index]);
+    //         if (index == text.length - 1) {
+    //             setIsCompleted('yes');
+    //             clearInterval(intervalId);
+    //         }
+    //     }, 0);
 
-        return () => clearInterval(intervalId);
+    //     return () => clearInterval(intervalId);
 
-    }, [text])
+    // }, [text])
 
     const handleCopy = async () => {
         try {
@@ -44,9 +44,8 @@ const ChatBotResponse = ({ text }) => {
                 </div>
                 <div className="relative w-[80%] flex justify-start">
                     <div className="w-full break-words px-2 py-4  ">
-                        {displayedText}
+                        {text}
                     </div>
-                    {isCompleted === 'yes' && (
                         <div onClick={handleCopy} className="absolute -bottom-2 cursor-pointer
                          hover:bg-slate-200 p-1 rounded-2xl">
                             {!isCopy ?
@@ -54,7 +53,6 @@ const ChatBotResponse = ({ text }) => {
                                 <FiCheck className="text-sm" />
                             }
                         </div>
-                    )}
                 </div>
             </div>
         </div>

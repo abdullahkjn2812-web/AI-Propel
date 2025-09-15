@@ -6,7 +6,10 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import { Authentication } from './routes/authentication.js';
 import { Chat } from './routes/chats.js';
+import { Gpt } from './routes/gpt.js';
 import cookieParser from "cookie-parser";
+import { Gemini } from './routes/gemini.js';
+import { Patent } from './routes/patent.js';
 
 const app = express();
 
@@ -32,6 +35,9 @@ mongoose.connect(mongoURI, {
 
 app.use('/api', Authentication);
 app.use('/api',Chat)
+app.use('/api',Gpt)
+app.use('/api',Gemini)
+app.use('/api',Patent)
 
 // Example route
 app.get('/', (req, res) => {

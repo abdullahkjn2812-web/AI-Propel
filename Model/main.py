@@ -14,7 +14,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# app.include_router(base_router)
+app.include_router(base_router)
 app.include_router(gpt.router)
 # app.include_router(search.router)
 # app.include_router(validate.router)

@@ -140,8 +140,11 @@ export default function Dashboard({ username, email }) {
 
     const handlePrompt = async (suggestion) => {
         let userPrompt = '';
+        let botResponse = '';
+        const token = localStorage.getItem('token')
+        // set which chat is active now form the chats 
         setIsActiveChat((currentChatIndex == null || currentChatIndex == undefined) ? 0 : currentChatIndex)
-
+        //here checks inputValue empty or not
         if (inputValue.length == 0 && suggestion.length == 0) {
             return;
         } else if (inputValue.length == 0 && suggestion.length > 0) {
@@ -150,24 +153,41 @@ export default function Dashboard({ username, email }) {
             userPrompt = inputValue;
         }
 
+        //set user prompt in the chats
         const newUserPrompt = <ChatUserPrompt key={messages.length} text={userPrompt} />;
         setMessages((prev) => (
             [...prev, newUserPrompt]
         ))
-
         setInputValue('');
-        const botResponse = 'Hi, Welcome to AI Propel. How may I assist you today?';
-        const newBotResponse = <ChatBotResponse  key={messages.length + 1} text={botResponse} />;
-        setTimeout(() => {
+
+        //get user prompt resposne from the ai
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/gemini`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ prompt: userPrompt })
+                }
+            )
+
+            const result = await response.json();
+            botResponse = result.output
+            console.log(botResponse)
+            const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} />;
             setMessages((prev) => (
                 [...prev, newBotResponse]
             ))
-        }, 1000);
 
+        } catch (error) {
+
+        }
+
+        //save chats in database
         const updatedSavePrompts = await addPrompt(userPrompt, botResponse);
-
         try {
-            const token = localStorage.getItem('token')
             const response = await fetch(`${import.meta.env.VITE_API_URL}/save-chats`,
                 {
                     method: 'POST',
