@@ -13,7 +13,7 @@ const extractPdfText = async (pdfUrl) => {
     if (!response.ok) {
       return null;
     }
-    
+
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     // Parse with pdf-parse

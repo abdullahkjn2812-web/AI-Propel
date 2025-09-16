@@ -1,0 +1,583 @@
+{
+    "search_metadata": {
+        "id": "68c8f37da4817c39a2901026",
+        "status": "Success",
+        "json_endpoint": "https://serpapi.com/searches/23fa43ecad73ef82/68c8f37da4817c39a2901026.json",
+        "created_at": "2025-09-16 05:19:57 UTC",
+        "processed_at": "2025-09-16 05:19:57 UTC",
+        "google_scholar_url": "https://scholar.google.com/scholar?q=deep+learning+for+breast+cancer+detection&hl=en",
+        "raw_html_file": "https://serpapi.com/searches/23fa43ecad73ef82/68c8f37da4817c39a2901026.html",
+        "total_time_taken": 0.69
+    },
+    "search_parameters": {
+        "engine": "google_scholar",
+        "q": "deep learning for breast cancer detection",
+        "hl": "en"
+    },
+    "search_information": {
+        "organic_results_state": "Results for exact spelling",
+        "total_results": 675000,
+        "time_taken_displayed": 0.23,
+        "query_displayed": "deep learning for breast cancer detection"
+    },
+    "organic_results": [
+        {
+            "position": 1,
+            "title": "Deep learning in breast cancer detection and classification",
+            "result_id": "3eK-FRNzYvwJ",
+            "link": "https://link.springer.com/chapter/10.1007/978-3-030-44289-7_30",
+            "snippet": "… is achieved using machine learning techniques. In this paper, we present the most recent breast cancer detection and classification models that are machine learning based models by …",
+            "publication_info": {
+                "summary": "G Hamed, MAER Marey, SES Amin… - … Conference on Artificial …, 2020 - Springer",
+                "authors": [
+                    {
+                        "name": "MAER Marey",
+                        "link": "https://scholar.google.com/citations?user=aqD41GAAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=aqD41GAAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "aqD41GAAAAAJ"
+                    }
+                ]
+            },
+            "resources": [
+                {
+                    "title": "researchgate.net",
+                    "file_format": "PDF",
+                    "link": "https://www.researchgate.net/profile/Ghada-Hamed/publication/340097205_Deep_Learning_in_Breast_Cancer_Detection_and_Classification/links/5eb4cf3392851cd50da13009/Deep-Learning-in-Breast-Cancer-Detection-and-Classification.pdf"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=3eK-FRNzYvwJ",
+                "cited_by": {
+                    "total": 147,
+                    "link": "https://scholar.google.com/scholar?cites=18186224771081888477&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "18186224771081888477",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=18186224771081888477&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:3eK-FRNzYvwJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3A3eK-FRNzYvwJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 3,
+                    "link": "https://scholar.google.com/scholar?cluster=18186224771081888477&hl=en&as_sdt=0,34",
+                    "cluster_id": "18186224771081888477",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=18186224771081888477&engine=google_scholar&hl=en"
+                }
+            }
+        },
+        {
+            "position": 2,
+            "title": "Breast cancer detection using deep learning: Datasets, methods, and challenges ahead",
+            "result_id": "BIPu_uzDEzQJ",
+            "link": "https://www.sciencedirect.com/science/article/pii/S0010482522007818",
+            "snippet": "Breast Cancer (BC) is the most commonly diagnosed cancer and second leading cause of mortality among women. About 1 in 8 US women (about 13%) will develop invasive BC …",
+            "publication_info": {
+                "summary": "RA Dar, M Rasool, A Assad - Computers in biology and medicine, 2022 - Elsevier",
+                "authors": [
+                    {
+                        "name": "RA Dar",
+                        "link": "https://scholar.google.com/citations?user=p8i5GKUAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=p8i5GKUAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "p8i5GKUAAAAJ"
+                    },
+                    {
+                        "name": "M Rasool",
+                        "link": "https://scholar.google.com/citations?user=WNvjdtoAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=WNvjdtoAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "WNvjdtoAAAAJ"
+                    },
+                    {
+                        "name": "A Assad",
+                        "link": "https://scholar.google.com/citations?user=O9JeJv0AAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=O9JeJv0AAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "O9JeJv0AAAAJ"
+                    }
+                ]
+            },
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=BIPu_uzDEzQJ",
+                "cited_by": {
+                    "total": 311,
+                    "link": "https://scholar.google.com/scholar?cites=3752558337186497284&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "3752558337186497284",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=3752558337186497284&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:BIPu_uzDEzQJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3ABIPu_uzDEzQJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 5,
+                    "link": "https://scholar.google.com/scholar?cluster=3752558337186497284&hl=en&as_sdt=0,34",
+                    "cluster_id": "3752558337186497284",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=3752558337186497284&engine=google_scholar&hl=en"
+                }
+            }
+        },
+        {
+            "position": 3,
+            "title": "Deep learning to improve breast cancer detection on screening mammography",
+            "result_id": "5ItFHNAdEBYJ",
+            "link": "https://www.nature.com/articles/s41598-019-48995-4",
+            "snippet": "… The rapid development of deep learning, a family of machine learning techniques, has … a deep learning algorithm that can accurately detect breast cancer on screening mammograms …",
+            "publication_info": {
+                "summary": "L Shen, LR Margolies, JH Rothstein, E Fluder… - Scientific reports, 2019 - nature.com",
+                "authors": [
+                    {
+                        "name": "L Shen",
+                        "link": "https://scholar.google.com/citations?user=3QhdnTYAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=3QhdnTYAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "3QhdnTYAAAAJ"
+                    },
+                    {
+                        "name": "LR Margolies",
+                        "link": "https://scholar.google.com/citations?user=JBe_H6gAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=JBe_H6gAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "JBe_H6gAAAAJ"
+                    }
+                ]
+            },
+            "resources": [
+                {
+                    "title": "nature.com",
+                    "file_format": "PDF",
+                    "link": "https://www.nature.com/articles/s41598-019-48995-4.pdf"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=5ItFHNAdEBYJ",
+                "cited_by": {
+                    "total": 1169,
+                    "link": "https://scholar.google.com/scholar?cites=1589803448126508004&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "1589803448126508004",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=1589803448126508004&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:5ItFHNAdEBYJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3A5ItFHNAdEBYJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 15,
+                    "link": "https://scholar.google.com/scholar?cluster=1589803448126508004&hl=en&as_sdt=0,34",
+                    "cluster_id": "1589803448126508004",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=1589803448126508004&engine=google_scholar&hl=en"
+                }
+            }
+        },
+        {
+            "position": 4,
+            "title": "Breast cancer detection based on deep learning technique",
+            "result_id": "mSR8RBTziwcJ",
+            "link": "https://ieeexplore.ieee.org/abstract/document/8861256/",
+            "snippet": "… Early detection of cancer can reduce the risk of deaths for cancer patients. The objective of … to compare the breast cancer detection with two model networks of deep learning technique. …",
+            "publication_info": {
+                "summary": "NS Ismail, C Sovuthy - 2019 International UNIMAS STEM 12th …, 2019 - ieeexplore.ieee.org",
+                "authors": [
+                    {
+                        "name": "C Sovuthy",
+                        "link": "https://scholar.google.com/citations?user=Lx92H5gAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=Lx92H5gAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "Lx92H5gAAAAJ"
+                    }
+                ]
+            },
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=mSR8RBTziwcJ",
+                "cited_by": {
+                    "total": 103,
+                    "link": "https://scholar.google.com/scholar?cites=543795448402158745&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "543795448402158745",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=543795448402158745&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:mSR8RBTziwcJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3AmSR8RBTziwcJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 2,
+                    "link": "https://scholar.google.com/scholar?cluster=543795448402158745&hl=en&as_sdt=0,34",
+                    "cluster_id": "543795448402158745",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=543795448402158745&engine=google_scholar&hl=en"
+                }
+            }
+        },
+        {
+            "position": 5,
+            "title": "Convolution neural network for breast cancer detection and classification using deep learning",
+            "result_id": "mUvcbrPlpj8J",
+            "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162639/",
+            "snippet": "… Through the advances of technology in healthcare, deep learning takes a significant role in … to propose a deep learning model (BCCNN) to detect and classify breast cancers into eight …",
+            "publication_info": {
+                "summary": "BS Abunasser, MRJ Al-Hiealy… - … journal of cancer …, 2023 - pmc.ncbi.nlm.nih.gov",
+                "authors": [
+                    {
+                        "name": "BS Abunasser",
+                        "link": "https://scholar.google.com/citations?user=Evsq-FEAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=Evsq-FEAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "Evsq-FEAAAAJ"
+                    },
+                    {
+                        "name": "MRJ Al-Hiealy",
+                        "link": "https://scholar.google.com/citations?user=ESIf-N4AAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=ESIf-N4AAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "ESIf-N4AAAAJ"
+                    }
+                ]
+            },
+            "resources": [
+                {
+                    "title": "nih.gov",
+                    "file_format": "PDF",
+                    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162639/pdf/APJCP-24-531.pdf"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=mUvcbrPlpj8J",
+                "cited_by": {
+                    "total": 155,
+                    "link": "https://scholar.google.com/scholar?cites=4586605829345266585&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "4586605829345266585",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=4586605829345266585&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:mUvcbrPlpj8J:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3AmUvcbrPlpj8J%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 8,
+                    "link": "https://scholar.google.com/scholar?cluster=4586605829345266585&hl=en&as_sdt=0,34",
+                    "cluster_id": "4586605829345266585",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=4586605829345266585&engine=google_scholar&hl=en"
+                }
+            }
+        },
+        {
+            "position": 6,
+            "title": "Breast cancer detection using infrared thermal imaging and a deep learning model",
+            "result_id": "bPB5CCCZ2WoJ",
+            "type": "Html",
+            "link": "https://www.mdpi.com/1424-8220/18/9/2799",
+            "snippet": "… Furthermore, through our research, we realized that a Computer-Aided Diagnostic (… breast cancer detection techniques using powerful computer vision techniques and deep learning …",
+            "publication_info": {
+                "summary": "SJ Mambou, P Maresova, O Krejcar, A Selamat, K Kuca - Sensors, 2018 - mdpi.com",
+                "authors": [
+                    {
+                        "name": "O Krejcar",
+                        "link": "https://scholar.google.com/citations?user=8LphwtYAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=8LphwtYAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "8LphwtYAAAAJ"
+                    },
+                    {
+                        "name": "A Selamat",
+                        "link": "https://scholar.google.com/citations?user=dxexQZwAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=dxexQZwAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "dxexQZwAAAAJ"
+                    },
+                    {
+                        "name": "K Kuca",
+                        "link": "https://scholar.google.com/citations?user=SaKCYVIAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=SaKCYVIAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "SaKCYVIAAAAJ"
+                    }
+                ]
+            },
+            "resources": [
+                {
+                    "title": "mdpi.com",
+                    "file_format": "HTML",
+                    "link": "https://www.mdpi.com/1424-8220/18/9/2799"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=bPB5CCCZ2WoJ",
+                "html_version": "https://www.mdpi.com/1424-8220/18/9/2799",
+                "cited_by": {
+                    "total": 329,
+                    "link": "https://scholar.google.com/scholar?cites=7699353400826785900&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "7699353400826785900",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=7699353400826785900&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:bPB5CCCZ2WoJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3AbPB5CCCZ2WoJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 13,
+                    "link": "https://scholar.google.com/scholar?cluster=7699353400826785900&hl=en&as_sdt=0,34",
+                    "cluster_id": "7699353400826785900",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=7699353400826785900&engine=google_scholar&hl=en"
+                },
+                "cached_page_link": "https://scholar.googleusercontent.com/scholar?q=cache:bPB5CCCZ2WoJ:scholar.google.com/+deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34"
+            }
+        },
+        {
+            "position": 7,
+            "title": "Deep learning assisted efficient AdaBoost algorithm for breast cancer detection and early diagnosis",
+            "result_id": "u4VrexajUvAJ",
+            "link": "https://ieeexplore.ieee.org/abstract/document/9089849/",
+            "snippet": "… In this paper, the deep learning assisted efficient AdaBoost algorithm has been proposed for breast cancer detection and early diagnosis. The AdaBoost algorithm for the final prediction …",
+            "publication_info": {
+                "summary": "J Zheng, D Lin, Z Gao, S Wang, M He, J Fan - Ieee Access, 2020 - ieeexplore.ieee.org"
+            },
+            "resources": [
+                {
+                    "title": "ieee.org",
+                    "file_format": "PDF",
+                    "link": "https://ieeexplore.ieee.org/iel7/6287639/8948470/09089849.pdf"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=u4VrexajUvAJ",
+                "cited_by": {
+                    "total": 324,
+                    "link": "https://scholar.google.com/scholar?cites=17317082834148230587&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "17317082834148230587",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=17317082834148230587&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:u4VrexajUvAJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3Au4VrexajUvAJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 3,
+                    "link": "https://scholar.google.com/scholar?cluster=17317082834148230587&hl=en&as_sdt=0,34",
+                    "cluster_id": "17317082834148230587",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=17317082834148230587&engine=google_scholar&hl=en"
+                }
+            }
+        },
+        {
+            "position": 8,
+            "title": "Breast cancer detection using an ensemble deep learning method",
+            "result_id": "GAYs_PEKgYsJ",
+            "link": "https://www.sciencedirect.com/science/article/pii/S1746809421006066",
+            "snippet": "… effectiveness of the deep learning model is … deep learning model that can increase the performance of classification accuracy in comparison to single models. Breast cancer detection …",
+            "publication_info": {
+                "summary": "A Das, MN Mohanty, PK Mallick, P Tiwari… - … Signal Processing and …, 2021 - Elsevier",
+                "authors": [
+                    {
+                        "name": "A Das",
+                        "link": "https://scholar.google.com/citations?user=F3DVS6wAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=F3DVS6wAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "F3DVS6wAAAAJ"
+                    },
+                    {
+                        "name": "MN Mohanty",
+                        "link": "https://scholar.google.com/citations?user=BwelOgMAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=BwelOgMAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "BwelOgMAAAAJ"
+                    },
+                    {
+                        "name": "PK Mallick",
+                        "link": "https://scholar.google.com/citations?user=Vo6vDTUAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=Vo6vDTUAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "Vo6vDTUAAAAJ"
+                    },
+                    {
+                        "name": "P Tiwari",
+                        "link": "https://scholar.google.com/citations?user=sDnmJ_YAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=sDnmJ_YAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "sDnmJ_YAAAAJ"
+                    }
+                ]
+            },
+            "resources": [
+                {
+                    "title": "aalto.fi",
+                    "file_format": "PDF",
+                    "link": "https://research.aalto.fi/files/82806805/Breast_Cancer_Detection_using_an_Ensemble_Deep_Learning_Method.pdf"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=GAYs_PEKgYsJ",
+                "cited_by": {
+                    "total": 116,
+                    "link": "https://scholar.google.com/scholar?cites=10052327877701797400&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "10052327877701797400",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=10052327877701797400&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:GAYs_PEKgYsJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3AGAYs_PEKgYsJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 3,
+                    "link": "https://scholar.google.com/scholar?cluster=10052327877701797400&hl=en&as_sdt=0,34",
+                    "cluster_id": "10052327877701797400",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=10052327877701797400&engine=google_scholar&hl=en"
+                }
+            }
+        },
+        {
+            "position": 9,
+            "title": "Breast cancer detection and classification using deep learning Xception algorithm",
+            "result_id": "xeMyVjsU6vcJ",
+            "type": "Pdf",
+            "link": "https://www.academia.edu/download/115997030/Paper_29-Breast_Cancer_Detection_and_Classification.pdf",
+            "snippet": "… Through the advances of technology in healthcare, deep learning takes a … deep learning model to detect and classify breast cancers. Breast cancers has eight classes of cancers…",
+            "publication_info": {
+                "summary": "BS Abunasser, MRJ AL-Hiealy, IS Zaqout… - International Journal of …, 2022 - academia.edu",
+                "authors": [
+                    {
+                        "name": "BS Abunasser",
+                        "link": "https://scholar.google.com/citations?user=Evsq-FEAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=Evsq-FEAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "Evsq-FEAAAAJ"
+                    },
+                    {
+                        "name": "MRJ AL-Hiealy",
+                        "link": "https://scholar.google.com/citations?user=ESIf-N4AAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=ESIf-N4AAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "ESIf-N4AAAAJ"
+                    },
+                    {
+                        "name": "IS Zaqout",
+                        "link": "https://scholar.google.com/citations?user=x-R0TVQAAAAJ&hl=en&oi=sra",
+                        "serpapi_scholar_link": "https://serpapi.com/search.json?author_id=x-R0TVQAAAAJ&engine=google_scholar_author&hl=en",
+                        "author_id": "x-R0TVQAAAAJ"
+                    }
+                ]
+            },
+            "resources": [
+                {
+                    "title": "academia.edu",
+                    "file_format": "PDF",
+                    "link": "https://www.academia.edu/download/115997030/Paper_29-Breast_Cancer_Detection_and_Classification.pdf"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=xeMyVjsU6vcJ",
+                "cited_by": {
+                    "total": 176,
+                    "link": "https://scholar.google.com/scholar?cites=17864113117000295365&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "17864113117000295365",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=17864113117000295365&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:xeMyVjsU6vcJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3AxeMyVjsU6vcJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 2,
+                    "link": "https://scholar.google.com/scholar?cluster=17864113117000295365&hl=en&as_sdt=0,34",
+                    "cluster_id": "17864113117000295365",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=17864113117000295365&engine=google_scholar&hl=en"
+                },
+                "cached_page_link": "https://scholar.googleusercontent.com/scholar?q=cache:xeMyVjsU6vcJ:scholar.google.com/+deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34"
+            }
+        },
+        {
+            "position": 10,
+            "title": "A review paper on breast cancer detection using deep learning",
+            "result_id": "u2H_Xcn3WMIJ",
+            "link": "https://iopscience.iop.org/article/10.1088/1757-899X/1022/1/012071/meta",
+            "snippet": "… are used to detect the breast cancer. First one is machine learning and second is deep learning… There are many researches that are conducted through the machine learning. But …",
+            "publication_info": {
+                "summary": "KS Priyanka - IOP conference series: materials science and …, 2021 - iopscience.iop.org"
+            },
+            "resources": [
+                {
+                    "title": "iop.org",
+                    "file_format": "PDF",
+                    "link": "https://iopscience.iop.org/article/10.1088/1757-899X/1022/1/012071/pdf"
+                }
+            ],
+            "inline_links": {
+                "serpapi_cite_link": "https://serpapi.com/search.json?engine=google_scholar_cite&hl=en&q=u2H_Xcn3WMIJ",
+                "cited_by": {
+                    "total": 70,
+                    "link": "https://scholar.google.com/scholar?cites=14004215485546062267&as_sdt=5,34&sciodt=0,34&hl=en",
+                    "cites_id": "14004215485546062267",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=5%2C34&cites=14004215485546062267&engine=google_scholar&hl=en"
+                },
+                "related_pages_link": "https://scholar.google.com/scholar?q=related:u2H_Xcn3WMIJ:scholar.google.com/&scioq=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+                "serpapi_related_pages_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=related%3Au2H_Xcn3WMIJ%3Ascholar.google.com%2F",
+                "versions": {
+                    "total": 3,
+                    "link": "https://scholar.google.com/scholar?cluster=14004215485546062267&hl=en&as_sdt=0,34",
+                    "cluster_id": "14004215485546062267",
+                    "serpapi_scholar_link": "https://serpapi.com/search.json?as_sdt=0%2C34&cluster=14004215485546062267&engine=google_scholar&hl=en"
+                }
+            }
+        }
+    ],
+    "related_searches": [
+        {
+            "query": "breast cancer detection and classification",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=1&q=breast+cancer+detection+and+classification&qst=br"
+        },
+        {
+            "query": "learning model breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=2&q=learning+model+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "machine learning algorithms breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=3&q=machine+learning+algorithms+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "deep learning techniques breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=4&q=deep+learning+techniques+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "learning network breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=5&q=learning+network+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "learning approach breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=6&q=learning+approach+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "convolutional neural networks breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=7&q=convolutional+neural+networks+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "deep learning framework breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=8&q=deep+learning+framework+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "thermal imaging breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=9&q=thermal+imaging+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "vector machine breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=10&q=vector+machine+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "learning method breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=11&q=learning+method+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "breast cancer diagnosis automated deep learning",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=12&q=breast+cancer+diagnosis+automated+deep+learning&qst=br"
+        },
+        {
+            "query": "breast cancer detection in mammography images",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=13&q=breast+cancer+detection+in+mammography+images&qst=br"
+        },
+        {
+            "query": "breast cancer detection system",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=14&q=breast+cancer+detection+system&qst=br"
+        },
+        {
+            "query": "deep attention mechanisms breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=15&q=deep+attention+mechanisms+breast+cancer+detection&qst=br"
+        },
+        {
+            "query": "transfer learning breast cancer detection",
+            "link": "https://scholar.google.com/scholar?hl=en&as_sdt=0,34&qsp=16&q=transfer+learning+breast+cancer+detection&qst=br"
+        }
+    ],
+    "pagination": {
+        "current": 1,
+        "next": "https://scholar.google.com/scholar?start=10&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+        "other_pages": {
+            "2": "https://scholar.google.com/scholar?start=10&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "3": "https://scholar.google.com/scholar?start=20&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "4": "https://scholar.google.com/scholar?start=30&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "5": "https://scholar.google.com/scholar?start=40&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "6": "https://scholar.google.com/scholar?start=50&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "7": "https://scholar.google.com/scholar?start=60&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "8": "https://scholar.google.com/scholar?start=70&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "9": "https://scholar.google.com/scholar?start=80&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34",
+            "10": "https://scholar.google.com/scholar?start=90&q=deep+learning+for+breast+cancer+detection&hl=en&as_sdt=0,34"
+        }
+    },
+    "serpapi_pagination": {
+        "current": 1,
+        "next_link": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=10",
+        "next": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=10",
+        "other_pages": {
+            "2": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=10",
+            "3": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=20",
+            "4": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=30",
+            "5": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=40",
+            "6": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=50",
+            "7": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=60",
+            "8": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=70",
+            "9": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=80",
+            "10": "https://serpapi.com/search.json?as_sdt=0%2C34&engine=google_scholar&hl=en&q=deep+learning+for+breast+cancer+detection&start=90"
+        }
+    }
+}

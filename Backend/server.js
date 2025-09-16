@@ -10,6 +10,7 @@ import { Gpt } from './routes/gpt.js';
 import cookieParser from "cookie-parser";
 import { Gemini } from './routes/gemini.js';
 import { Patent } from './routes/patent.js';
+import { Literature } from './routes/literature.js';
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use('/api',Chat)
 app.use('/api',Gpt)
 app.use('/api',Gemini)
 app.use('/api',Patent)
+app.use('/api',Literature)
 
 // Example route
 app.get('/', (req, res) => {
