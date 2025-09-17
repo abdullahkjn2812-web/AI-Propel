@@ -14,7 +14,12 @@ import DashboardUserCard from './DashboardUserCard';
 import UserProfile from './UserProfile';
 import ChatUserPrompt from './ChatUserPrompt';
 import ChatBotResponse from './ChatBotResponse';
+import ErrorCard from './ErrorCard';
 import Sidebar from './Sidebar';
+import pdfToText from "react-pdftotext";
+import mammoth from 'mammoth'
+
+
 
 // --- Main Conversational UI Component ---
 export default function Dashboard({ username, email }) {
@@ -36,13 +41,39 @@ export default function Dashboard({ username, email }) {
     const [chats, setChats] = useState([])
     const [activeChat, setIsActiveChat] = useState();
     const [currentChatIndex, setCurrentChatIndex] = useState();
+    const [fileText, setFileText] = useState([]);
     const promptFocus = useRef(null);
-
+    const [errorMessage, setErrorMessage] = useState('');
+    const [isThinking, setIsThinking] = useState(false);
 
     const handleFileSelect = (event) => {
+
+        if (files.length + event.target.files.length > 2) {
+            setErrorMessage('You can upload a maximum of 2 files at a time.');
+            setTimeout(() => {
+                setErrorMessage('');
+            }, 3000);
+            return;
+        }
+
+        if (event.target.files[0].type !== "application/pdf" && event.target.files[0].type !== "application/msword"
+            && event.target.files[0].type !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+            return;
+        }
+
+        if (event.target.files[0].file === "application/msword" ||
+            event.target.files[0].name.endsWith('.doc')) {
+            setErrorMessage('DOC files are not supported. Please upload PDF or DOCX files only.');
+            setTimeout(() => {
+                setErrorMessage('');
+            }, 3000);
+            return;
+        }
         const chosenFiles = Array.from(event.target.files);
         setFiles(prevFiles => [...prevFiles, ...chosenFiles]);
     };
+
+
     const removeFile = (indexToRemove) => {
         setFiles(prevFiles => prevFiles.filter((_, index) => index !== indexToRemove));
     };
@@ -116,6 +147,20 @@ export default function Dashboard({ username, email }) {
     }, [messages])
 
 
+    const cleanString = (str) => {
+        const withoutBlankLines = str.replace(/^\s*$(?:\r\n?|\n)/gm, '').trim();
+        const withoutExtraSpaces = withoutBlankLines.replace(/\s+/g, ' ');
+
+        return withoutExtraSpaces;
+    }
+
+    const extractTextFromDocx = async (arrayBuffer) => {
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        const text = cleanString(result.value);
+        return text || "";
+    }
+
+
     const addPrompt = (userPrompt, botResponse) => {
         return new Promise((resolve, reject) => {
             setSavePrompts(prevState => {
@@ -138,12 +183,36 @@ export default function Dashboard({ username, email }) {
     };
 
 
+    // When user click on the submit/send the prompt button handle here
     const handlePrompt = async (suggestion) => {
         let userPrompt = '';
         let botResponse = '';
+        let extractedText = [];
         const token = localStorage.getItem('token')
         // set which chat is active now form the chats 
         setIsActiveChat((currentChatIndex == null || currentChatIndex == undefined) ? 0 : currentChatIndex)
+
+        // Extract text from Files
+        if (files.length > 0) {
+            await Promise.all(files.map(async (file) => {
+                const name = file.name.toLowerCase();
+                const type = file.type;
+                const arrayBuffer = await file.arrayBuffer();
+
+                if (type === "application/pdf" || name.endsWith('.pdf')) {
+                    try {
+                        const text = await pdfToText(file);
+                        extractedText.push(text);
+                    } catch (error) {
+                    }
+                } else if (name.endsWith('.docx') || type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+                    const text = await extractTextFromDocx(arrayBuffer);
+                    extractedText.push(text);
+                }
+            }));
+            setFileText(extractedText);
+        }
+
         //here checks inputValue empty or not
         if (inputValue.length == 0 && suggestion.length == 0) {
             return;
@@ -159,9 +228,11 @@ export default function Dashboard({ username, email }) {
             [...prev, newUserPrompt]
         ))
         setInputValue('');
+        setFiles([]);
 
         //get user prompt resposne from the ai
         try {
+            setIsThinking(true)
             const response = await fetch(`${import.meta.env.VITE_API_URL}/gemini`,
                 {
                     method: 'POST',
@@ -169,13 +240,12 @@ export default function Dashboard({ username, email }) {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ prompt: userPrompt })
+                    body: JSON.stringify({ prompt: userPrompt, fileText: extractedText })
                 }
             )
-
+            setIsThinking(false)
             const result = await response.json();
             botResponse = result.output
-            console.log(botResponse)
             const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} />;
             setMessages((prev) => (
                 [...prev, newBotResponse]
@@ -218,6 +288,13 @@ export default function Dashboard({ username, email }) {
                 activeChat={activeChat}
                 setCurrentChatIndex={setCurrentChatIndex}
             />
+
+            {/* ErrorCard */}
+            {errorMessage &&
+                <div className='absolute bottom-0 left-10 z-50'>
+                    <ErrorCard message={errorMessage} />
+                </div>
+            }
 
             {/* --- Main Content --- */}
             <main className="flex-1 flex flex-col relative">
@@ -303,7 +380,8 @@ export default function Dashboard({ username, email }) {
                         <div className="relative flex items-center w-full p-2 border border-slate-300 rounded-xl shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500">
                             <button onClick={() => fileInputRef.current.click()} className="p-2 text-slate-500 hover:text-indigo-600">
                                 <PaperClipIcon className="h-5 w-5" />
-                                <input type="file" multiple ref={fileInputRef} onChange={handleFileSelect} className="hidden" />
+                                <input type="file" multiple ref={fileInputRef} accept=".pdf, .doc, .docx, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                                    onChange={handleFileSelect} className="hidden" />
                             </button>
                             <textarea
                                 ref={textareaRef}
