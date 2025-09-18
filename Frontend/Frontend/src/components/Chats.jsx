@@ -10,11 +10,11 @@ const Chats = ({ chats, setMessages, activeChat,
         setIsActiveChat(idx)
         setMessages([])
         chats[idx].prompts.map((prompt, index) => {
-            const userPrompt = <ChatUserPrompt key={index + '-user'} text={prompt.userPrompt} />;
+            const userPrompt = <ChatUserPrompt key={index + '-user'} text={prompt.userPrompt} file={[]} />;
             setMessages((prev) => (
                 [...prev, userPrompt]
             ))
-            const botResponse = <ChatBotResponse key={index + '-bot'} text={prompt.botResponse} />;
+            const botResponse = <ChatBotResponse key={index + '-bot'} text={prompt.botResponse} file={[]}/>;
             setMessages((prev) => (
                 [...prev, botResponse]
             ))

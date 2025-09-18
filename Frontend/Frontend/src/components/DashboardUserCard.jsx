@@ -4,7 +4,7 @@ import { MdClose } from "react-icons/md";
 
 const DashboardUserCard = ({ username, email, onLogout, onClose }) => {
     return (
-        <div className="w-full  max-w-sm mx-auto bg-white/80 backdrop-blur-sm shadow-md rounded-l-2xl rounded-tr-2xl border border-slate-200 p-6 flex flex-col gap-2 justify-center space-x-4">
+        <div className="w-full   max-w-sm mx-auto bg-white/80 backdrop-blur-sm shadow-md rounded-l-2xl rounded-tr-2xl border border-slate-200 p-6 flex flex-col gap-2 justify-center space-x-4">
             <div onClick={onClose} className="absolute top-4 right-0">
                  <MdClose size={24} className="text-slate-500 cursor-pointer"/>
             </div>

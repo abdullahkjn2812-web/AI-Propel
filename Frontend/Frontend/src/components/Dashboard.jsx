@@ -44,7 +44,7 @@ export default function Dashboard({ username, email }) {
     const [fileText, setFileText] = useState([]);
     const promptFocus = useRef(null);
     const [errorMessage, setErrorMessage] = useState('');
-    const [isThinking, setIsThinking] = useState(false);
+
 
     const handleFileSelect = (event) => {
 
@@ -188,6 +188,7 @@ export default function Dashboard({ username, email }) {
         let userPrompt = '';
         let botResponse = '';
         let extractedText = [];
+        let isThinking = true;
         const token = localStorage.getItem('token')
         // set which chat is active now form the chats 
         setIsActiveChat((currentChatIndex == null || currentChatIndex == undefined) ? 0 : currentChatIndex)
@@ -223,7 +224,7 @@ export default function Dashboard({ username, email }) {
         }
 
         //set user prompt in the chats
-        const newUserPrompt = <ChatUserPrompt key={messages.length} text={userPrompt} />;
+        const newUserPrompt = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={true} file={files} />;
         setMessages((prev) => (
             [...prev, newUserPrompt]
         ))
@@ -232,7 +233,6 @@ export default function Dashboard({ username, email }) {
 
         //get user prompt resposne from the ai
         try {
-            setIsThinking(true)
             const response = await fetch(`${import.meta.env.VITE_API_URL}/gemini`,
                 {
                     method: 'POST',
@@ -243,7 +243,11 @@ export default function Dashboard({ username, email }) {
                     body: JSON.stringify({ prompt: userPrompt, fileText: extractedText })
                 }
             )
-            setIsThinking(false)
+            //update user prompt thinking in the chats
+            const updatedMessages = [...messages];
+            updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
+            setMessages(updatedMessages);
+            //result extract from the response
             const result = await response.json();
             botResponse = result.output
             const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} />;
@@ -252,10 +256,13 @@ export default function Dashboard({ username, email }) {
             ))
 
         } catch (error) {
-
+            const updatedMessages = [...messages];
+            updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
+            setMessages(updatedMessages);
         }
 
         //save chats in database
+    
         const updatedSavePrompts = await addPrompt(userPrompt, botResponse);
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/save-chats`,
@@ -265,7 +272,7 @@ export default function Dashboard({ username, email }) {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ savePrompts: updatedSavePrompts })
+                    body: JSON.stringify({ savePrompts: updatedSavePrompts,  })
                 }
             )
         } catch (error) {
@@ -309,7 +316,7 @@ export default function Dashboard({ username, email }) {
                     <UserProfile username={username} email={email}
                         handleDashboardUserCard={handleDashboardUserCard} />
                     {isShowDashboardUserCard &&
-                        <div className="absolute top-13 right-7 transition-all ease-in-out duration-300">
+                        <div className="absolute top-13 right-7 z-50 transition-all ease-in-out duration-300">
                             <DashboardUserCard username={username} email={email}
                                 onLogout={handleLogout} onClose={handleDashboardUserCard} />
                         </div>
