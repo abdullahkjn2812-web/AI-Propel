@@ -44,6 +44,15 @@ export default function Dashboard({ username, email }) {
     const [fileText, setFileText] = useState([]);
     const promptFocus = useRef(null);
     const [errorMessage, setErrorMessage] = useState('');
+    const [isChatHistoryFeature, setIsChatHistoryFeature] = useState(false);
+    const Icon = features[activeFeature].icon;
+
+
+    useEffect(() => {
+        if (!isChatHistoryFeature) {
+            setMessages([])
+        }
+    }, [activeFeature])
 
 
     const handleFileSelect = (event) => {
@@ -86,12 +95,6 @@ export default function Dashboard({ username, email }) {
         }
     }, [inputValue]);
 
-    const Icon = features[activeFeature].icon;
-
-
-    useEffect(() => {
-        setMessages([])
-    }, [activeFeature])
 
     const handleLogout = async () => {
         try {
@@ -262,7 +265,6 @@ export default function Dashboard({ username, email }) {
         }
 
         //save chats in database
-    
         const updatedSavePrompts = await addPrompt(userPrompt, botResponse);
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/save-chats`,
@@ -272,7 +274,7 @@ export default function Dashboard({ username, email }) {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ savePrompts: updatedSavePrompts,  })
+                    body: JSON.stringify({ savePrompts: updatedSavePrompts, feature: activeFeature })
                 }
             )
         } catch (error) {
@@ -294,11 +296,12 @@ export default function Dashboard({ username, email }) {
                 setIsActiveChat={setIsActiveChat}
                 activeChat={activeChat}
                 setCurrentChatIndex={setCurrentChatIndex}
+                setIsChatHistoryFeature={setIsChatHistoryFeature}
             />
 
             {/* ErrorCard */}
             {errorMessage &&
-                <div className='absolute bottom-0 left-10 z-50'>
+                <div className='absolute bottom-0 left-10 z-60'>
                     <ErrorCard message={errorMessage} />
                 </div>
             }
@@ -368,7 +371,7 @@ export default function Dashboard({ username, email }) {
                 )}
 
                 {/* --- Chat Input Area --- */}
-                <div className="absolute bottom-2 p-4 w-full">
+                <div className="absolute z-50 bottom-2 p-4 w-full">
                     <div className="max-w-3xl mx-auto">
                         {files.length > 0 && (
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 mb-2">
@@ -378,13 +381,13 @@ export default function Dashboard({ username, email }) {
                                             {file.type.startsWith('image/') ? <img src={URL.createObjectURL(file)} alt={file.name} className="h-8 w-8 object-cover rounded" /> : <DocumentIcon className="h-8 w-8 text-slate-500 flex-shrink-0" />}
                                             <p className="font-medium text-slate-700 truncate flex-1">{file.name}</p>
                                         </div>
-                                        <button onClick={() => removeFile(index)} className="absolute -top-1 -right-1 p-0.5 bg-gray-700 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"><XMarkIcon className="h-3 w-3" /></button>
+                                        <button onClick={() => removeFile(index)} className="z-50 absolute -top-1 -right-1 p-0.5 bg-gray-700 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"><XMarkIcon className="h-3 w-3" /></button>
                                     </div>
                                 ))}
                             </div>
                         )}
 
-                        <div className="relative flex items-center w-full p-2 border border-slate-300 rounded-xl shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500">
+                        <div className="relative  bg-white flex items-center w-full p-2 border border-slate-300 rounded-xl shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500">
                             <button onClick={() => fileInputRef.current.click()} className="p-2 text-slate-500 hover:text-indigo-600">
                                 <PaperClipIcon className="h-5 w-5" />
                                 <input type="file" multiple ref={fileInputRef} accept=".pdf, .doc, .docx, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -397,12 +400,12 @@ export default function Dashboard({ username, email }) {
                                 // --- FIX #1: Make textarea a controlled component ---
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
-                                className="flex-1 bg-transparent focus:outline-none resize-none max-h-48 text-slate-800 placeholder-slate-400 px-2"
+                                className="flex-1  focus:outline-none resize-none max-h-48 text-slate-800 placeholder-slate-400 px-2"
                             ></textarea>
                             <button
                                 onClick={() => handlePrompt('')}
                                 disabled={!inputValue.trim() && files.length === 0}
-                                className="p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:bg-indigo-300 disabled:cursor-not-allowed"
+                                className={`p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:bg-indigo-300 disabled:cursor-not-allowed`}
                             >
                                 <ArrowUpIcon className="h-5 w-5" />
                             </button>

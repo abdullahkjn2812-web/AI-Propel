@@ -3,24 +3,28 @@ import ChatBotResponse from "./ChatBotResponse";
 import { useEffect, useState } from "react";
 
 const Chats = ({ chats, setMessages, activeChat,
-     setIsActiveChat, setSavePrompts, setCurrentChatIndex}) => {
-    
+    setIsActiveChat, setSavePrompts, setCurrentChatIndex,
+     setActiveFeature, setIsChatHistoryFeature }) => {
+
     const handleSelectChat = (idx) => {
+        setIsChatHistoryFeature(true)
         setCurrentChatIndex(idx)
         setIsActiveChat(idx)
         setMessages([])
+        setActiveFeature(parseInt(chats[idx].feature))
         chats[idx].prompts.map((prompt, index) => {
             const userPrompt = <ChatUserPrompt key={index + '-user'} text={prompt.userPrompt} file={[]} />;
             setMessages((prev) => (
                 [...prev, userPrompt]
             ))
-            const botResponse = <ChatBotResponse key={index + '-bot'} text={prompt.botResponse} file={[]}/>;
+            const botResponse = <ChatBotResponse key={index + '-bot'} text={prompt.botResponse} file={[]} />;
             setMessages((prev) => (
                 [...prev, botResponse]
             ))
             return
         })
-        setSavePrompts({uid:chats[idx].uid,prompts:chats[idx].prompts})
+        setSavePrompts({ uid: chats[idx].uid, prompts: chats[idx].prompts })
+
     }
     return (
 
@@ -37,7 +41,7 @@ const Chats = ({ chats, setMessages, activeChat,
                             }`}
                     >
                         <span className="truncate">{chat.prompts[chat.prompts.length - 1].userPrompt}</span>
-                      {activeChat==idx && <span className="absolute right-2 h-2 w-2 bg-gradient-to-r
+                        {activeChat == idx && <span className="absolute right-2 h-2 w-2 bg-gradient-to-r
               from-indigo-500 to-purple-500 rounded-full inline-block animate-pulse"></span>}
                     </button>
                 ))

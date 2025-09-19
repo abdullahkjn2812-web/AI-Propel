@@ -2,10 +2,14 @@ import { Chat } from '../models/chat.js'
 
 const handleSaveChats = async (req, res) => {
     try {
-        const { savePrompts } = req.body
+        const { savePrompts,feature } = req.body
         const user = req.user;
         if (!savePrompts || !user) {
             return res.status(400).json({ success: false, message: 'user or prompts required  ' })
+        }
+
+        if(!feature){
+            return res.status(400).json({ success: false, message: 'Feature is required' })
         }
         
         const isExist = await Chat.findOne({ user_id: user.id, uid: savePrompts.uid });
@@ -21,6 +25,7 @@ const handleSaveChats = async (req, res) => {
                 user_id: user.id,
                 uid: savePrompts.uid,
                 prompts: savePrompts.prompts,
+                feature:feature,
             });
 
             await newChat.save();

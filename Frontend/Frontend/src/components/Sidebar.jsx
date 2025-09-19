@@ -19,7 +19,7 @@ const SidebarItem = ({ feature, isActive, onClick }) => (
 
 const Sidebar = ({ features, activeFeature, setActiveFeature,
     chats, setMessages, setSavePrompts, setIsActiveChat,
-    activeChat, setCurrentChatIndex }) => {
+    activeChat, setCurrentChatIndex, setIsChatHistoryFeature }) => {
 
     const handleNewValidation = () => {
         setMessages([]);
@@ -55,6 +55,7 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,
                             setSavePrompts({ uid: crypto.randomUUID(), prompts: [] });
                             setIsActiveChat();
                             setCurrentChatIndex();
+                            setIsChatHistoryFeature(false);
                         }}
                     />
                 ))}
@@ -70,6 +71,8 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,
                     setIsActiveChat={setIsActiveChat}
                     setSavePrompts={setSavePrompts}
                     setCurrentChatIndex={setCurrentChatIndex}
+                    setActiveFeature={setActiveFeature}
+                    setIsChatHistoryFeature={setIsChatHistoryFeature}
                 />
             </div>
 

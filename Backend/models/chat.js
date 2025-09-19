@@ -8,7 +8,8 @@ const ChatSchema=new mongoose.Schema({
             userPrompt:{type:String,required:true},
             botResponse:{type:String,required:true},
         },
-    ]
+    ],
+    feature:{type:String,required:true}
 },{timestamps:true});
 
 export const  Chat=mongoose.model('Chat',ChatSchema);
