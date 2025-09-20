@@ -29,5 +29,6 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         <p>&copy; {new Date().getFullYear()} AI Propel. All rights reserved.</p>
       </div>
     </div>
+    
   );
 }
