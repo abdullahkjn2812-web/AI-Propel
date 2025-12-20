@@ -112,7 +112,7 @@ export default function SignIn() {
                 <div className="flex justify-end">
                     <button
                         type="button"
-                        className="text-sm text-indigo-600 hover:underline"
+                        className="text-sm text-indigo-600 hover:underline cursor-pointer"
                         onClick={() => navigate("/auth/reset")}
                     >
                         Forgot Password?
@@ -124,7 +124,7 @@ export default function SignIn() {
                     type="submit"
                     onClick={handleSubmit}
                     className="w-full py-2 rounded-lg text-white font-medium 
-        bg-gradient-to-r from-indigo-500 flex justify-center to-purple-500 hover:from-indigo-600 hover:to-purple-600 
+        bg-gradient-to-r from-indigo-500 flex justify-center cursor-pointer to-purple-500 hover:from-indigo-600 hover:to-purple-600 
         shadow-md transition"
                 >
                     {isResponse ? 'Sign In' : <LoaderIcon color='border-white' />}

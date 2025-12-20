@@ -1,6 +1,8 @@
 import { createRequire } from "module";
 const r = createRequire(import.meta.url);
 const pdf = r("pdf-parse");
+import { GoogleGenerativeAI } from "@google/generative-ai";
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const extractPdfText = async (pdfUrl) => {
   try {
@@ -41,17 +43,27 @@ const extractPdfText = async (pdfUrl) => {
   }
 };
 
+
 const handleLiteratureReview = async (req, res) => {
   try {
-    const { topic } = req.query;
+    const { topic, fileText } = req.body;
     const apiKey = process.env.GOOGLE_SCHOLAR_API_KEY;
+    let finalTopic = "";
 
     if (!topic || !apiKey) {
       return res.status(400).json({ message: "Topic and API key are required" });
     }
 
+    if (fileText && fileText.length > 0) {
+      fileText.forEach((text, index) => {
+        finalTopic += `${text}\n`;
+      })
+    }
+    finalTopic += topic;
+
+    // Fetch SerpAPI Google Scholar results
     const response = await fetch(
-      `https://serpapi.com/search?engine=google_scholar&q=${encodeURIComponent(topic)}&api_key=${apiKey}`
+      `https://serpapi.com/search?engine=google_scholar&q=${encodeURIComponent(finalTopic)}&api_key=${apiKey}`
     );
 
     if (!response.ok) {
@@ -61,12 +73,13 @@ const handleLiteratureReview = async (req, res) => {
     const data = await response.json();
     const searchInformation = data.search_information || {};
     const organicResults = data.organic_results || [];
-
+    
+    //format all results with pdf text extracted
     const literatureResults = await Promise.all(
       organicResults.map(async (entry) => {
         const pdfUrl =
           entry.resources?.find((r) => r.file_format === "PDF")?.link || null;
-        
+
         let pdfText = null;
         if (pdfUrl) {
           pdfText = await extractPdfText(pdfUrl);
@@ -90,7 +103,23 @@ const handleLiteratureReview = async (req, res) => {
       })
     );
 
-    return res.status(200).json({ searchInformation, literatureResults });
+    //format literature results for gemini prompt
+    const formattedResults = literatureResults.map(r => `
+      Title: ${r.title}
+      Authors: ${r.authors}
+      Cited By: ${r.cited_by}
+      Summary: ${r.snippet}
+      Link: ${r.link}`)
+      .join("\n\n");
+
+    const finalPrompt = `Summarize the following research findings related to "${finalTopic}":${formattedResults}.
+    Highlight key findings, trends, and research gaps.Give me references for each finding.`;
+
+    const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL_NAME });
+    const ai_response = await model.generateContent(finalPrompt);
+    const result = ai_response.response.text();
+
+    return res.status(200).json({ searchInformation, results: literatureResults,summary: result });
   } catch (error) {
     return res.status(500).json({ message: "Internal server error" });
   }

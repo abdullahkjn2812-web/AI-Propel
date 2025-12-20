@@ -39,7 +39,7 @@ const Sidebar = ({ features, activeFeature, setActiveFeature,
             </div>
 
             {/* Action Button */}
-            <button onClick={handleNewValidation} className="mb-6 flex w-full items-center justify-center space-x-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200">
+            <button onClick={handleNewValidation} className="mb-6 cursor-pointer flex w-full items-center justify-center space-x-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200">
                 <PlusIcon className="h-5 w-5" />
                 <span>New Validation</span>
             </button>

@@ -4,7 +4,7 @@ import { handlePatent } from '../controllers/handlePatent.js';
 const router = express.Router();
 
 
-router.get("/patent", handlePatent);
+router.post("/patent",authMiddleware, handlePatent);
 
 
 export const Patent = router;

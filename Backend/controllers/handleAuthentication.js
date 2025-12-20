@@ -90,6 +90,7 @@ const sendRestLink = async (email) => {
 const handleSignUp = async (req, res) => {
     try {
         const { username, email, password, confirm } = req.body;
+        
 
         if (!username || !email || !password || !confirm) {
             return res.status(400).json({ success: false, message: "All fields are required" });
@@ -100,12 +101,14 @@ const handleSignUp = async (req, res) => {
         }
 
         const lowercaseEmail = email.toLowerCase();
+       
 
         const salt = await bcrypt.genSalt(10);
         const hashPassword = await bcrypt.hash(password, salt);
-
+        
         const newUser = new User({ username, email: lowercaseEmail, password: hashPassword });
         await newUser.save();
+        
 
         const token = jwt.sign(
             { id: newUser._id, email: newUser.email, name: newUser.username },

@@ -234,42 +234,108 @@ export default function Dashboard({ username, email }) {
         setInputValue('');
         setFiles([]);
 
-        //get user prompt resposne from the ai
-        try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/gemini`,
-                {
+        if (activeFeature == 0) {//Idea Originality Check
+            try {
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/patent`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ prompt: userPrompt, fileText: extractedText })
-                }
-            )
-            //update user prompt thinking in the chats
-            const updatedMessages = [...messages];
-            updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
-            setMessages(updatedMessages);
-            //result extract from the response
-            const result = await response.json();
-            botResponse = result.output
-            const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} />;
-            setMessages((prev) => (
-                [...prev, newBotResponse]
-            ))
+                    body: JSON.stringify({ topic: userPrompt, fileText: extractedText })
+                })
 
-        } catch (error) {
-            const updatedMessages = [...messages];
-            updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
-            setMessages(updatedMessages);
+                //update user prompt thinking in the chats
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
+                setMessages(updatedMessages);
+                //result extract from the response
+                const result = await response.json();
+                
+                botResponse = result?.summary
+                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} results={result?.results} activeFeature={activeFeature} />;
+                setMessages((prev) => (
+                    [...prev, newBotResponse]
+                ))
+            } catch (error) {
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
+                setMessages(updatedMessages);
+            }
+
+        } else if (activeFeature == 1) {//Automated Literature Review
+            try {
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/literature`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ topic: userPrompt, fileText: extractedText  })
+                })
+
+                //update user prompt thinking in the chats
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
+                setMessages(updatedMessages);
+                //result extract from the response
+                const result = await response.json();
+                
+                botResponse = result.summary
+                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} results={result?.results} activeFeature={activeFeature} />;
+                setMessages((prev) => (
+                    [...prev, newBotResponse]
+                ))
+            } catch (error) {
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
+                setMessages(updatedMessages);
+            }
+
+
+        } else if (activeFeature == 2) {//Intelligent Patent Drafting
+            console.log("Intelligent Patent Drafting");
+
+
+        } else if (activeFeature == 3) { //Interactive AI Chatbot
+            //get user prompt resposne from the ai
+            try {
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/gemini`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ prompt: userPrompt, fileText: extractedText })
+                    }
+                )
+                //update user prompt thinking in the chats
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
+                setMessages(updatedMessages);
+                //result extract from the response
+                const result = await response.json();
+                botResponse = result.output
+                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} activeFeature={activeFeature} />;
+                setMessages((prev) => (
+                    [...prev, newBotResponse]
+                ))
+
+            } catch (error) {
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
+                setMessages(updatedMessages);
+            }
         }
 
+        
         //save chats in database
         const updatedSavePrompts = await addPrompt(userPrompt, botResponse);
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/save-chats`,
                 {
-                    method: 'POST',
+                    method: 'POST', 
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
@@ -277,8 +343,12 @@ export default function Dashboard({ username, email }) {
                     body: JSON.stringify({ savePrompts: updatedSavePrompts, feature: activeFeature })
                 }
             )
-        } catch (error) {
 
+            if(!response.ok){
+                return;
+            }
+        } catch (error) {
+           
         }
 
     }

@@ -7,6 +7,8 @@ import SignIn from './components/Signin.jsx';
 import SignUp from './components/SignUp.jsx';
 import CreateNewPasswordPage from './pages/CreateNewPasswordPage.jsx';
 import DashBoardPage from './pages/DashboardPage.jsx';
+import PatentResult from './components/PatentResults.jsx';
+import LiteratureResult from './components/LiteratureResults.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -18,6 +20,8 @@ createRoot(document.getElementById('root')).render(
         <Route path='/auth/reset' element={<ForgotPassword />} />
         <Route path='/new-password' element={<CreateNewPasswordPage />} />
         <Route path='/dashboard' element={<DashBoardPage />} />
+        <Route path='/patent-details' element={<PatentResult />} />
+        <Route path='/literature-details' element={<LiteratureResult />} />
       </Routes>
     </Router>
   </StrictMode>,

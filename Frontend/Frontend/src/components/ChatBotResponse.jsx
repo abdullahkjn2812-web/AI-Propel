@@ -3,9 +3,9 @@ import { FiCopy, FiCheck } from 'react-icons/fi';
 import botLogo from '../assets/logo.png'
 import ReactMarkdown from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { oneLight} from "react-syntax-highlighter/dist/esm/styles/prism"; 
+import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 
-const ChatBotResponse = ({ text }) => {
+const ChatBotResponse = ({ text, activeFeature, results }) => {
     const [isCopy, setIsCopy] = useState(false);
 
     const handleCopy = async () => {
@@ -61,7 +61,42 @@ const ChatBotResponse = ({ text }) => {
                             <FiCheck className="text-sm text-green-600" />
                         )}
                     </div>
+
+                    {activeFeature == 0 &&
+                        <a
+                            href="/patent-details"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                localStorage.setItem("patentData", JSON.stringify({ results }));
+                                window.open("/patent-details", "_blank", "noopener,noreferrer");
+                            }}
+                            className="absolute -bottom-2 left-8 text-blue-600 dark:text-blue-400 font-medium hover:text-indigo-600 
+             hover:underline underline-offset-4 transition-all duration-300 ease-in-out"
+                        >
+                            Show Details
+                        </a>
+
+                    }
+                    {activeFeature == 1 &&
+                        <a
+                            href="/literature-details"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                localStorage.setItem("literatureData", JSON.stringify({ results }));
+                                window.open("/literature-details", "_blank", "noopener,noreferrer");
+                            }}
+                            className="absolute -bottom-2 left-8 text-blue-600 dark:text-blue-400 font-medium hover:text-indigo-600 
+             hover:underline underline-offset-4 transition-all duration-300 ease-in-out"
+                        >
+                            Show Details
+                        </a>
+
+                    }
+
+
                 </div>
+
+
             </div>
         </div>
     );

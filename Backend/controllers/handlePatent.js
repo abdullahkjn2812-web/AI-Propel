@@ -1,6 +1,8 @@
 import { createRequire } from "module";
 const r = createRequire(import.meta.url);
 const pdf = r("pdf-parse");
+import { GoogleGenerativeAI } from "@google/generative-ai";
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const extractPdfText = async (pdfUrl) => {
   try {
@@ -18,7 +20,7 @@ const extractPdfText = async (pdfUrl) => {
     const buffer = Buffer.from(arrayBuffer);
     // Parse with pdf-parse
     const pdfData = await pdf(buffer);
-   
+
     return pdfData.text || null;
   } catch (error) {
     return null;
@@ -27,19 +29,27 @@ const extractPdfText = async (pdfUrl) => {
 
 const handlePatent = async (req, res) => {
   try {
-    const query = req.query.query;
+    const { topic, fileText } = req.body;
     const apiKey = process.env.GOOGLE_PATENT_API_KEY;
+    let finalTopic = "";
 
-    if (!query || !apiKey) {
+    if (!topic || !apiKey) {
       return res
         .status(400)
-        .json({ error: "Query parameter and API key are required" });
+        .json({ error: "Topic and API key are required" });
     }
+
+    if (fileText && fileText.length > 0) {
+      fileText.forEach((text, index) => {
+        finalTopic += `${text}\n`;
+      })
+    }
+    finalTopic += topic;
 
     // 1. Fetch SerpAPI Google Patents results
     const response = await fetch(
       `https://serpapi.com/search.json?engine=google_patents&q=${encodeURIComponent(
-        query
+        finalTopic
       )}&api_key=${apiKey}`
     );
 
@@ -53,9 +63,9 @@ const handlePatent = async (req, res) => {
         const pdfUrl = entry.pdf ?? null;
         let pdfText = null;
 
-        if (pdfUrl) {
-          pdfText = await extractPdfText(pdfUrl);
-        }
+        // if (pdfUrl) {
+        //   pdfText = await extractPdfText(pdfUrl);
+        // }
 
         return {
           position: entry.position ?? null,
@@ -76,14 +86,53 @@ const handlePatent = async (req, res) => {
           pdf: pdfUrl,
           figures: Array.isArray(entry.figures) ? entry.figures : [],
           country_status: entry.country_status ?? {},
-          extracted_text: pdfText
+          extracted_text: null
         };
       })
     );
 
-    res.json({ query, count: patents.length, results: patents });
+
+    //format patent results for gemini prompt
+    const formattedResults = patents
+      .map((r) => `
+      Title: ${r.title}
+      Inventors: ${Array.isArray(r.inventor) ? r.inventor.join(", ") : r.inventor}
+      Assignee: ${Array.isArray(r.assignee) ? r.assignee.join(", ") : r.assignee}
+      Summary: ${r.snippet}
+      Link: ${r.patent_link}
+      `)
+      .join("\n\n");
+
+    const finalPrompt = `
+            You are an expert in patent research and technology analysis.
+            I have a new idea described as: "${finalTopic}".
+            Here are existing patents that may be related to this idea:
+            ${formattedResults}
+            Please perform the following tasks:
+            1. Summarize the key findings, trends, and research gaps in the listed patents.
+            2. Compare the idea "${finalTopic}" with the patents above.
+            3. Determine if the idea is novel or if similar inventions already exist.
+            4. Highlight which parts of the idea are unique and which parts overlap with existing patents.
+            5. Provide references for each comparison (use patent titles or links).
+
+            Respond in a clear, structured format suitable for a patent novelty report.
+            `;
+
+
+    const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL_NAME });
+    const aiResponse = await model.generateContent(finalPrompt);
+    const summaryText =
+      (aiResponse?.response?.text && typeof aiResponse.response.text === "function")
+        ? aiResponse.response.text()
+        : aiResponse?.response?.outputText || aiResponse?.response || "No response from AI Model";
+
+    return res.json({
+      count: patents.length,
+      results: patents,
+      summary: summaryText
+    });
   } catch (error) {
-    res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ error: "Internal Server Error" });
   }
 };
 
