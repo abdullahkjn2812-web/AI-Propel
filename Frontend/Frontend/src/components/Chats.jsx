@@ -36,8 +36,8 @@ const Chats = ({ chats, setMessages, activeChat,
                         onClick={() => handleSelectChat(idx)}
                         className={`relative flex w-full items-center space-x-3 rounded-lg cursor-pointer px-3 py-2  text-left text-sm font-normal transition-colors
       ${activeChat == idx
-                                ? 'bg-slate-200 text-black'
-                                : 'text-black hover:bg-slate-100'
+                                ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100'
+                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50'
                             }`}
                     >
                         <span className="truncate">{chat.prompts[chat.prompts.length - 1].userPrompt}</span>

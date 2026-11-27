@@ -249,18 +249,26 @@ export default function Dashboard({ username, email }) {
                 const updatedMessages = [...messages];
                 updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
                 setMessages(updatedMessages);
+
                 //result extract from the response
                 const result = await response.json();
-                
-                botResponse = result?.summary
-                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} results={result?.results} activeFeature={activeFeature} />;
+
+                if (!response.ok || result?.error) {
+                    botResponse = result?.error || "Failed to analyze patents. Please check your API configuration.";
+                } else {
+                    botResponse = result?.summary || "No patent summary available.";
+                }
+
+                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} results={result?.results || []} activeFeature={activeFeature} />;
                 setMessages((prev) => (
                     [...prev, newBotResponse]
                 ))
             } catch (error) {
                 const updatedMessages = [...messages];
                 updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
-                setMessages(updatedMessages);
+                botResponse = "Network error: Failed to reach the server. Please check your connection.";
+                const errorResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} activeFeature={activeFeature} />;
+                setMessages([...updatedMessages, errorResponse]);
             }
 
         } else if (activeFeature == 1) {//Automated Literature Review
@@ -271,33 +279,72 @@ export default function Dashboard({ username, email }) {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ topic: userPrompt, fileText: extractedText  })
+                    body: JSON.stringify({ topic: userPrompt, fileText: extractedText })
                 })
 
                 //update user prompt thinking in the chats
                 const updatedMessages = [...messages];
                 updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
                 setMessages(updatedMessages);
+
                 //result extract from the response
                 const result = await response.json();
-                
-                botResponse = result.summary
-                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} results={result?.results} activeFeature={activeFeature} />;
+
+                if (!response.ok || result?.error || result?.message) {
+                    botResponse = result?.error || result?.message || "Failed to generate literature review.";
+                } else {
+                    botResponse = result?.summary || "No literature summary available.";
+                }
+
+                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} results={result?.results || []} activeFeature={activeFeature} />;
                 setMessages((prev) => (
                     [...prev, newBotResponse]
                 ))
             } catch (error) {
                 const updatedMessages = [...messages];
                 updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
-                setMessages(updatedMessages);
+                botResponse = "Network error: Failed to reach the server. Please check your connection.";
+                const errorResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} activeFeature={activeFeature} />;
+                setMessages([...updatedMessages, errorResponse]);
             }
 
-
         } else if (activeFeature == 2) {//Intelligent Patent Drafting
-            console.log("Intelligent Patent Drafting");
+            try {
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/drafting`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ topic: userPrompt, fileText: extractedText })
+                })
 
+                //update user prompt thinking in the chats
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
+                setMessages(updatedMessages);
+                
+                //result extract from the response
+                const result = await response.json();
 
-        } else if (activeFeature == 3) { //Interactive AI Chatbot
+                if (!response.ok || result?.error) {
+                    botResponse = result?.error || "Failed to generate patent draft. Please check your API quota or key.";
+                } else {
+                    botResponse = result?.output || "No patent draft generated.";
+                }
+
+                const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} activeFeature={activeFeature} />;
+                setMessages((prev) => (
+                    [...prev, newBotResponse]
+                ))
+            } catch (error) {
+                const updatedMessages = [...messages];
+                updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
+                botResponse = "Network error: Failed to reach the server. Please check your connection.";
+                const errorResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} activeFeature={activeFeature} />;
+                setMessages([...updatedMessages, errorResponse]);
+            }
+        } else if (activeFeature == 3) { // Interactive AI Chatbot
             //get user prompt resposne from the ai
             try {
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/gemini`,
@@ -314,9 +361,16 @@ export default function Dashboard({ username, email }) {
                 const updatedMessages = [...messages];
                 updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} file={files} />;
                 setMessages(updatedMessages);
+
                 //result extract from the response
                 const result = await response.json();
-                botResponse = result.output
+
+                if (!response.ok || result?.error) {
+                    botResponse = result?.error || "Failed to get AI response. Please check your API quota or key.";
+                } else {
+                    botResponse = result?.output || "No response received.";
+                }
+
                 const newBotResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} activeFeature={activeFeature} />;
                 setMessages((prev) => (
                     [...prev, newBotResponse]
@@ -325,36 +379,40 @@ export default function Dashboard({ username, email }) {
             } catch (error) {
                 const updatedMessages = [...messages];
                 updatedMessages[messages.length] = <ChatUserPrompt key={messages.length} text={userPrompt} isThinking={false} />;
-                setMessages(updatedMessages);
+                botResponse = "Network error: Failed to reach the server. Please check your connection.";
+                const errorResponse = <ChatBotResponse key={messages.length + 1} text={botResponse} activeFeature={activeFeature} />;
+                setMessages([...updatedMessages, errorResponse]);
             }
         }
 
-        
-        //save chats in database
-        const updatedSavePrompts = await addPrompt(userPrompt, botResponse);
-        try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/save-chats`,
-                {
-                    method: 'POST', 
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ savePrompts: updatedSavePrompts, feature: activeFeature })
-                }
-            )
 
-            if(!response.ok){
-                return;
+        //save chats in database
+        if (botResponse) {
+            const updatedSavePrompts = await addPrompt(userPrompt, botResponse);
+            try {
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/save-chats`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ savePrompts: updatedSavePrompts, feature: activeFeature })
+                    }
+                )
+
+                if (!response.ok) {
+                    return;
+                }
+            } catch (error) {
+
             }
-        } catch (error) {
-           
         }
 
     }
 
     return (
-        <div className="bg-white text-slate-800 flex h-screen font-sans">
+        <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex h-screen font-sans">
             {/* --- Sidebar --- */}
             <Sidebar
                 features={features}
@@ -398,7 +456,7 @@ export default function Dashboard({ username, email }) {
 
                 {messages.length > 0 && (
                     <div className='pl-5 '>
-                        <span className='bg-slate-100 hover:bg-slate-300 
+                        <span className='bg-slate-100 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700
                         cursor-default px-2  py-1 text-sm rounded-2xl transition-all duration-300 ease-linear'>
                             {features[activeFeature].title}
                         </span>
@@ -432,7 +490,7 @@ export default function Dashboard({ username, email }) {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-12 max-w-3xl w-full">
                             {features[activeFeature].suggestions.slice(0, 2).map((suggestion, i) => (
-                                <div key={i} onClick={() => handlePrompt(suggestion)} className="bg-slate-100 p-4 rounded-lg border border-slate-200 text-left text-sm text-slate-700 hover:bg-slate-200 cursor-pointer">
+                                <div key={i} onClick={() => handlePrompt(suggestion)} className="bg-slate-100 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 text-left text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
                                     {suggestion}
                                 </div>
                             ))}
@@ -457,7 +515,7 @@ export default function Dashboard({ username, email }) {
                             </div>
                         )}
 
-                        <div className="relative  bg-white flex items-center w-full p-2 border border-slate-300 rounded-xl shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500">
+                        <div className="relative  bg-white dark:bg-slate-800 flex items-center w-full p-2 border border-slate-300 dark:border-slate-600 rounded-xl shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500">
                             <button onClick={() => fileInputRef.current.click()} className="p-2 text-slate-500 hover:text-indigo-600">
                                 <PaperClipIcon className="h-5 w-5" />
                                 <input type="file" multiple ref={fileInputRef} accept=".pdf, .doc, .docx, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -470,7 +528,16 @@ export default function Dashboard({ username, email }) {
                                 // --- FIX #1: Make textarea a controlled component ---
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
-                                className="flex-1  focus:outline-none resize-none max-h-48 text-slate-800 placeholder-slate-400 px-2"
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                        e.preventDefault(); // prevent adding a new line
+                                        if (inputValue.trim() || files.length > 0) {
+                                            handlePrompt('');
+                                        }
+                                    }
+                                    // Shift+Enter: do nothing, browser adds new line by default
+                                }}
+                                className="flex-1  focus:outline-none resize-none max-h-48 text-slate-800 dark:text-slate-100 dark:bg-slate-800 placeholder-slate-400 dark:placeholder-slate-500 px-2"
                             ></textarea>
                             <button
                                 onClick={() => handlePrompt('')}

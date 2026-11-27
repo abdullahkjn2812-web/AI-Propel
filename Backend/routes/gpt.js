@@ -13,12 +13,12 @@ router.post('/gpt', async (req, res) => {
 
   try {
     console.log(prompt)
-    const response = await client.responses.create({
-      model: "gpt-5",
-      input: prompt,
+    const response = await client.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "user", content: prompt }],
     });
 
-    res.json({ output: response.output_text });
+    res.json({ output: response.choices[0].message.content });
   } catch (error) {
     console.error("Error:", error);
     res.status(500).json({ error: "Internal Server Error" });

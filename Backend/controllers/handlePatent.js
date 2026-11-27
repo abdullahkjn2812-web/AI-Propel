@@ -34,15 +34,13 @@ const handlePatent = async (req, res) => {
     let finalTopic = "";
 
     if (!topic || !apiKey) {
-      return res
-        .status(400)
-        .json({ error: "Topic and API key are required" });
+      return res.status(400).json({ error: "Topic and API key are required" });
     }
 
     if (fileText && fileText.length > 0) {
       fileText.forEach((text, index) => {
         finalTopic += `${text}\n`;
-      })
+      });
     }
     finalTopic += topic;
 
@@ -53,7 +51,8 @@ const handlePatent = async (req, res) => {
       )}&api_key=${apiKey}`
     );
 
-    if (!response.ok) throw new Error(`SerpAPI fetch failed: ${response.statusText}`);
+    if (!response.ok)
+      throw new Error(`SerpAPI fetch failed: ${response.statusText}`);
 
     const result = await response.json();
 
@@ -86,21 +85,26 @@ const handlePatent = async (req, res) => {
           pdf: pdfUrl,
           figures: Array.isArray(entry.figures) ? entry.figures : [],
           country_status: entry.country_status ?? {},
-          extracted_text: null
+          extracted_text: null,
         };
       })
     );
 
-
     //format patent results for gemini prompt
     const formattedResults = patents
-      .map((r) => `
+      .map(
+        (r) => `
       Title: ${r.title}
-      Inventors: ${Array.isArray(r.inventor) ? r.inventor.join(", ") : r.inventor}
-      Assignee: ${Array.isArray(r.assignee) ? r.assignee.join(", ") : r.assignee}
+      Inventors: ${
+        Array.isArray(r.inventor) ? r.inventor.join(", ") : r.inventor
+      }
+      Assignee: ${
+        Array.isArray(r.assignee) ? r.assignee.join(", ") : r.assignee
+      }
       Summary: ${r.snippet}
       Link: ${r.patent_link}
-      `)
+      `
+      )
       .join("\n\n");
 
     const finalPrompt = `
@@ -118,21 +122,38 @@ const handlePatent = async (req, res) => {
             Respond in a clear, structured format suitable for a patent novelty report.
             `;
 
-
-    const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL_NAME });
+    const modelName = process.env.GEMINI_MODEL_NAME || "gemini-1.5-flash";
+    const model = genAI.getGenerativeModel({
+      model: modelName,
+    });
     const aiResponse = await model.generateContent(finalPrompt);
     const summaryText =
-      (aiResponse?.response?.text && typeof aiResponse.response.text === "function")
+      aiResponse?.response?.text &&
+      typeof aiResponse.response.text === "function"
         ? aiResponse.response.text()
-        : aiResponse?.response?.outputText || aiResponse?.response || "No response from AI Model";
+        : aiResponse?.response?.outputText ||
+          aiResponse?.response ||
+          "No response from AI Model";
 
     return res.json({
       count: patents.length,
       results: patents,
-      summary: summaryText
+      summary: summaryText,
     });
   } catch (error) {
-    return res.status(500).json({ error: "Internal Server Error" });
+    console.error("Patent Error:", error);
+    let errorMessage = "An error occurred while analyzing patents.";
+    const errStr = error?.message || error?.toString() || "";
+
+    if (errStr.includes("429") || errStr.includes("RESOURCE_EXHAUSTED") || errStr.toLowerCase().includes("quota")) {
+      errorMessage = "Gemini API rate limit or quota exceeded. Please wait a moment or check your API quota.";
+    } else if (errStr.includes("SerpAPI fetch failed")) {
+      errorMessage = "Failed to fetch patents from Google Patents API (SerpAPI). Please check your GOOGLE_PATENT_API_KEY.";
+    } else if (error?.message) {
+      errorMessage = error.message;
+    }
+
+    return res.status(500).json({ error: errorMessage });
   }
 };
 

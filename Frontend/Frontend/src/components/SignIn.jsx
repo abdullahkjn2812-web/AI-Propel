@@ -45,7 +45,7 @@ export default function SignIn() {
                 const result = await response.json();
                 if (result.success) {
                     localStorage.setItem('token', result.token);
-                    localStorage.setItem('user', result.user);
+                    localStorage.setItem('user', JSON.stringify(result.user));
                     navigate('/')
                 } else {
                     setServerResponseMsg(result.message);

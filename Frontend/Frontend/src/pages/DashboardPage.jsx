@@ -33,7 +33,7 @@ const DashBoardPage = () => {
                     localStorage.setItem("user", JSON.stringify(result.user));
                     setUsername(result.user.name);
                     setEmail(result.user.email)
-                    document.title=`Dashboard`
+                    document.title = `Dashboard`
                     setIsSignin(true);
                 } else {
                     localStorage.removeItem("token");
@@ -52,7 +52,7 @@ const DashBoardPage = () => {
         getProfile();
     }, [])
 
-    
+
 
     return (
         <div>

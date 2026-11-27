@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import { User } from '../models/users.js';
 import nodemailer from 'nodemailer';
 import { UserOtp } from '../models/usersotp.js';
@@ -50,6 +50,7 @@ const sendOTPVerificationEmail = async ({ email }) => {
         return true;
 
     } catch (error) {
+        console.error("Error sending OTP email:", error);
         return false;
     }
 }
@@ -59,7 +60,7 @@ const sendRestLink = async (email) => {
         const resetToken = crypto.randomBytes(32).toString("hex");
         const resetLink = `${process.env.SERVER_URL}/api/auth/reset-password?token=${resetToken}`;
 
-        const newResetToken = await ResetToken({
+        const newResetToken = new ResetToken({
             email: email,
             token: resetToken,
             createdAt: Date.now(),
@@ -82,6 +83,7 @@ const sendRestLink = async (email) => {
         await transporter.sendMail(mailOptions)
         return true;
     } catch (error) {
+        console.error("Error sending reset link:", error);
         return false;
     }
 }
@@ -102,6 +104,11 @@ const handleSignUp = async (req, res) => {
 
         const lowercaseEmail = email.toLowerCase();
        
+        // Check if user already exists
+        const existingUser = await User.findOne({ email: lowercaseEmail });
+        if (existingUser) {
+            return res.status(400).json({ success: false, message: "Email already exists" });
+        }
 
         const salt = await bcrypt.genSalt(10);
         const hashPassword = await bcrypt.hash(password, salt);
@@ -120,8 +127,14 @@ const handleSignUp = async (req, res) => {
             success: true,
             message: "User created successfully",
             token,
+            user: {
+                id: newUser._id,
+                name: newUser.username,
+                email: newUser.email,
+            }
         });
     } catch (error) {
+        console.error("Error in handleSignUp:", error);
         return res.status(500).json({ success: false, message: "Internal server error" });
     }
 };
@@ -136,6 +149,7 @@ const handleValidateEmail = async (req, res) => {
         }
         return res.json({ valid: true });
     } catch (error) {
+        console.error("Error in handleValidateEmail:", error);
         return res.status(500).json({ message: "Internal server error" });
     }
 };
@@ -149,7 +163,8 @@ const handleSignIn = async (req, res) => {
             return res.status(400).json({ success: false, message: "All fields are required" });
         }
 
-        const user = await User.findOne({ email });
+        const lowercaseEmail = email.toLowerCase();
+        const user = await User.findOne({ email: lowercaseEmail });
         if (!user) {
             return res.status(401).json({ success: false, message: "Invalid email or password" });
         }
@@ -177,6 +192,7 @@ const handleSignIn = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Error in handleSignIn:", error);
         return res.status(500).json({ success: false, message: "Internal server error" });
     }
 
@@ -201,6 +217,7 @@ const handleOTPSend = async (req, res) => {
         return res.json({ success: true, message: 'OTP sent' })
 
     } catch (error) {
+        console.error("Error in handleOTPSend:", error);
         return res.status(500).json({ success: false, message: "OTP not sent" })
     }
 }
@@ -221,6 +238,7 @@ const hanldeResendOTP = async (req, res) => {
 
         return res.json({ success: true, message: 'OTP sent' })
     } catch (error) {
+        console.error("Error in hanldeResendOTP:", error);
         return res.status(500).json({ success: false, message: "OTP not sent" })
     }
 }
@@ -253,6 +271,7 @@ const handleVerifyCode = async (req, res) => {
         return res.json({ success: true, message: 'OTP verified' })
 
     } catch (error) {
+        console.error("Error in handleVerifyCode:", error);
         return res.status(500).json({ success: false, message: 'Internal Server error' });
     }
 }
@@ -287,6 +306,7 @@ const handleResetLink = async (req, res) => {
 
         return res.json({ success: true, message: 'Reset link sent. Please check your inbox.' })
     } catch (error) {
+        console.error("Error in handleResetLink:", error);
         return res.json({ success: false, message: 'Internal server error' })
     }
 }
@@ -325,6 +345,7 @@ const handleResetPassword = async (req, res) => {
         return res.redirect(`${process.env.CLIENT_URL}/new-password`);
 
     } catch (error) {
+        console.error("Error in handleResetPassword:", error);
         return res.status(500).json({ success: false, message: 'Internal server error' })
     }
 }
@@ -379,6 +400,7 @@ const handleCreateNewPassword = async (req, res) => {
 
         return res.status(200).json({ success: true, message: "New Password Created" });
     } catch (error) {
+        console.error("Error in handleCreateNewPassword:", error);
         return res.status(500).json({ success: false, message: 'Internal server error' })
     }
 }
@@ -388,4 +410,4 @@ export {
     handleValidateEmail, handleOTPSend, hanldeResendOTP
     , handleVerifyCode, handleSignout, handleResetLink,
     handleCreateNewPassword
-}
+}

@@ -82,16 +82,13 @@ export default function SignUp() {
                 body: JSON.stringify({ username, email, password, confirm }),
             });
             setIsResponse(true)
-            if (!response.ok) {
-                alert(result.message);
-            }
 
             const result = await response.json();
-            if (result.success) {
+            if (response.ok && result.success) {
                 localStorage.setItem('token', result.token)
                 navigate('/')
             } else {
-                alert(result.message);
+                alert(result.message || 'Signup failed');
             }
         } catch (error) {
             setIsResponse(true)

@@ -21,18 +21,13 @@ const ChatUserPrompt = ({ text, isThinking, file }) => {
                     {/* Files */}
                     <div className='flex gap-1'>
                         {file.map(fileItem => (
-                            < div className="max-w-sm flex gap-1 bg-slate-100 px-4 py-4 rounded-xl  ">
-                                <DocumentIcon className="h-8 w-8 text-slate-500 flex-shrink-0" />
-                                <p className="font-medium text-slate-700 truncate flex-1">{fileItem.name}</p>
+                            <div className="max-w-sm flex gap-1 bg-slate-100 dark:bg-slate-700 px-4 py-4 rounded-xl">
+                                <DocumentIcon className="h-8 w-8 text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                                <p className="font-medium text-slate-700 dark:text-slate-300 truncate flex-1">{fileItem.name}</p>
                             </div>
                         ))}
                     </div>
-                    {/* {showEdit && (
-                        <div className='cursor-pointer p-1'>
-                            <FiEdit className='text-sm' />
-                        </div>
-                    )} */}
-                    <div className="max-w-md break-words bg-slate-100 px-4 py-4 rounded-l-3xl rounded-br-3xl ">
+                    <div className="max-w-md break-words bg-slate-100 dark:bg-slate-700 dark:text-slate-100 px-4 py-4 rounded-l-3xl rounded-br-3xl">
                         {text}
                     </div>
                 </div>
@@ -40,7 +35,7 @@ const ChatUserPrompt = ({ text, isThinking, file }) => {
                 <>
                     {isThinking && (
                         <>
-                            <p className='absolute left-26 -bottom-6 animate-pulse'>Thinking...</p>
+                            <p className='absolute left-26 -bottom-6 animate-pulse dark:text-slate-400'>Thinking...</p>
                             <img src={botLogo} alt="" className="w-6 absolute -bottom-9 left-14" />
                         </>
                     )}

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Enable class-based dark mode for Tailwind v4 */
+@variant dark (&:where(.dark, .dark *));
+
+
+
 /* Target the scrollbar within the chatarea element */
 
 /* For Webkit-based browsers (Chrome, Safari, Edge) */

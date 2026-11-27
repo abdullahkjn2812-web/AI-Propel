@@ -11,6 +11,7 @@ import cookieParser from "cookie-parser";
 import { Gemini } from './routes/gemini.js';
 import { Patent } from './routes/patent.js';
 import { Literature } from './routes/literature.js';
+import { Drafting } from './routes/drafting.js';
 
 const app = express();
 
@@ -35,11 +36,12 @@ mongoose.connect(mongoURI, {
     .catch(err => console.error('MongoDB connection error:', err));
 
 app.use('/api', Authentication);
-app.use('/api',Chat)
-app.use('/api',Gpt)
-app.use('/api',Gemini)
-app.use('/api',Patent)
-app.use('/api',Literature)
+app.use('/api', Chat)
+app.use('/api', Gpt)
+app.use('/api', Gemini)
+app.use('/api', Patent)
+app.use('/api', Literature)
+app.use('/api', Drafting);
 
 // Example route
 app.get('/', (req, res) => {

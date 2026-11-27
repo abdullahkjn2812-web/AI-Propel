@@ -123,7 +123,7 @@ export default function ForgotPassword() {
           hover:from-indigo-600 hover:to-purple-600 
           shadow-md transition"
         >
-          {isResponse?'Send Reset Link':<LoaderIcon color='border-white' />}
+          {isResponse ? 'Send Reset Link' : <LoaderIcon color='border-white' />}
         </motion.button>
 
         {message && (
