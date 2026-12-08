@@ -8,20 +8,21 @@ import {
 } from '../controllers/handleAuthentication.js';
 import authMiddleware from '../controllers/authMiddleware.js';
 import { handleProfile } from '../controllers/handleProfile.js';
+import { authLimiter, otpLimiter } from '../middlewares/rateLimiter.js';
 const router = express.Router();
 
 
-router.post('/user-signup', handleSignUp);
-router.post('/user-signin', handleSignIn);
-router.post('/reset-password', handleResetPassword);
-router.post('/auth/validate-email', handleValidateEmail);
-router.post('/auth/send-otp', handleOTPSend);
-router.post('/auth/resend-otp', hanldeResendOTP)
-router.post('/auth/verify-otp', handleVerifyCode)
+router.post('/user-signup', authLimiter, handleSignUp);
+router.post('/user-signin', authLimiter, handleSignIn);
+router.post('/reset-password', authLimiter, handleResetPassword);
+router.post('/auth/validate-email', authLimiter, handleValidateEmail);
+router.post('/auth/send-otp', otpLimiter, handleOTPSend);
+router.post('/auth/resend-otp', otpLimiter, hanldeResendOTP)
+router.post('/auth/verify-otp', otpLimiter, handleVerifyCode)
 router.get('/auth/profile', authMiddleware, handleProfile)
 router.get('/auth/signout', handleSignout);
-router.post('/auth/reset-link',handleResetLink);
-router.get('/auth/reset-password',handleResetPassword)
-router.post('/auth/create-new-password',handleCreateNewPassword)
+router.post('/auth/reset-link', authLimiter, handleResetLink);
+router.get('/auth/reset-password', authLimiter, handleResetPassword)
+router.post('/auth/create-new-password', authLimiter, handleCreateNewPassword)
 
 export const Authentication = router;
