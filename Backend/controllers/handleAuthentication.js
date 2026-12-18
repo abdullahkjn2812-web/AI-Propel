@@ -20,11 +20,30 @@ const transporter = nodemailer.createTransport({
     }
 });
 
+const OTP_RESEND_COOLDOWN_MS = 60_000;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_ATTEMPT_LIMIT_MESSAGE = 'Too many failed attempts. Please request a new OTP.';
 
 const sendOTPVerificationEmail = async ({ email }) => {
-    try {
-        const otp = `${Math.floor(100000 + Math.random() * 900000)}`;
+    const otp = String(crypto.randomInt(100000, 1000000));
+    const hashOTP = await bcrypt.hash(otp, 12);
+    await UserOtp.init();
+    const now = Date.now();
+    await UserOtp.updateOne(
+        { email, createdAt: { $lte: new Date(now - OTP_RESEND_COOLDOWN_MS) } },
+        {
+            $set: {
+                otp: hashOTP,
+                createdAt: new Date(now),
+                expireAt: new Date(now + 2 * 60000),
+                attempts: 0,
+                used: false
+            }
+        },
+        { upsert: true }
+    );
 
+    try {
         //mail options
         const mailOptions = {
             from: '"AI - Propel" <fromswiftlogix@gmail.com>',
@@ -35,17 +54,6 @@ const sendOTPVerificationEmail = async ({ email }) => {
           <strong>The AI - Propel Team</strong>`
         }
 
-        //hashOTP
-        const salt = await bcrypt.genSalt(12);
-        const hashOTP = await bcrypt.hash(otp, salt);
-        const newUserOtp = new UserOtp({
-            email: email,
-            otp: hashOTP,
-            createdAt: Date.now(),
-            expireAt: Date.now() + 2 * 60000
-        })
-
-        await newUserOtp.save();
         await transporter.sendMail(mailOptions)
         return true;
 
@@ -203,11 +211,9 @@ const handleOTPSend = async (req, res) => {
     try {
         const { email } = req.body;
 
-        if (!email) {
+        if (typeof email !== 'string' || !email) {
             return res.status(400).json({ success: false, message: 'Email is required' });
         }
-
-        await UserOtp.deleteMany({ email })
 
         const isOTPSend = await sendOTPVerificationEmail({ email })
         if (!isOTPSend) {
@@ -217,56 +223,66 @@ const handleOTPSend = async (req, res) => {
         return res.json({ success: true, message: 'OTP sent' })
 
     } catch (error) {
+        // A recent issuance makes the upsert collide with the unique email index.
+        if (error.code === 11000 && error.keyPattern?.email) {
+            return res.status(429).json({ success: false, message: 'Please wait 60 seconds before requesting a new OTP.' });
+        }
         console.error("Error in handleOTPSend:", error);
         return res.status(500).json({ success: false, message: "OTP not sent" })
     }
 }
 
-const hanldeResendOTP = async (req, res) => {
-    try {
-        const { email } = req.body;
-        if (!email) {
-            return res.status(400).json({ success: false, message: 'Email is required' });
-        }
-
-        await UserOtp.deleteMany({ email: email })
-
-        const isOTPSend = await sendOTPVerificationEmail({ email })
-        if (!isOTPSend) {
-            return res.json({ success: false, message: 'OTP not sent' })
-        }
-
-        return res.json({ success: true, message: 'OTP sent' })
-    } catch (error) {
-        console.error("Error in hanldeResendOTP:", error);
-        return res.status(500).json({ success: false, message: "OTP not sent" })
-    }
-}
+const hanldeResendOTP = handleOTPSend;
 
 
 const handleVerifyCode = async (req, res) => {
     try {
         const { email, otp } = req.body;
 
-        if (!email || !otp) {
+        if (typeof email !== 'string' || !email || typeof otp !== 'string' || !/^\d{6}$/.test(otp)) {
             return res.status(400).json({ success: false, message: 'Email or OTP code required' });
         }
 
-        const userotp = await UserOtp.findOne({ email: email });
+        // Reserve one attempt before comparing, so concurrent requests share the same cap.
+        const userotp = await UserOtp.findOneAndUpdate(
+            {
+                email,
+                used: { $ne: true },
+                expireAt: { $gt: new Date() },
+                $or: [{ attempts: { $lt: OTP_MAX_ATTEMPTS } }, { attempts: { $exists: false } }]
+            },
+            { $inc: { attempts: 1 } },
+            { new: true }
+        );
         if (!userotp) {
-            return res.json({ success: false, message: 'Email not exist' })
+            const currentOtp = await UserOtp.findOne({ email });
+            if (!currentOtp || currentOtp.used) {
+                return res.json({ success: false, message: 'Email not exist' });
+            }
+            if (currentOtp.expireAt <= new Date()) {
+                return res.json({ success: false, message: 'OTP expired' });
+            }
+            if (currentOtp.attempts >= OTP_MAX_ATTEMPTS) {
+                return res.status(429).json({ success: false, message: OTP_ATTEMPT_LIMIT_MESSAGE });
+            }
+            return res.json({ success: false, message: 'Invalid OTP' });
         }
 
         const ismatched = await bcrypt.compare(otp, userotp.otp);
         if (!ismatched) {
-            return res.json({ success: false, message: 'Invalid OTP' })
+            if (userotp.attempts >= OTP_MAX_ATTEMPTS) {
+                return res.status(429).json({ success: false, message: OTP_ATTEMPT_LIMIT_MESSAGE });
+            }
+            return res.json({ success: false, message: 'Invalid OTP' });
         }
 
-        if (Date.now() > userotp.expireAt) {
-            return res.json({ success: false, message: 'OTP expired' })
+        const { modifiedCount } = await UserOtp.updateOne(
+            { _id: userotp._id, otp: userotp.otp, used: { $ne: true }, expireAt: { $gt: new Date() } },
+            { $set: { used: true } }
+        );
+        if (!modifiedCount) {
+            return res.json({ success: false, message: 'Invalid OTP' });
         }
-
-        await UserOtp.deleteMany({ email });
 
         return res.json({ success: true, message: 'OTP verified' })
 

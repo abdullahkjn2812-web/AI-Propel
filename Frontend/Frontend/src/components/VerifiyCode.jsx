@@ -4,11 +4,13 @@ import { AiOutlineCheckCircle } from "react-icons/ai";
 import { MdCheckCircleOutline, MdErrorOutline } from "react-icons/md";
 import LoaderIcon from "./LoaderIcon";
 
+const OTP_RESEND_COOLDOWN_SECONDS = 60;
+
 const VerifyCode = ({ email, setStep }) => {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [resendTimer, setResendTimer] = useState(30);
+  const [resendTimer, setResendTimer] = useState(OTP_RESEND_COOLDOWN_SECONDS);
   const [responseMessage, setResponseMessage] = useState('')
   const [responseStatus, setResponseStatus] = useState(false)
   const [isResponse,setIsResponse]=useState(true)
@@ -59,7 +61,7 @@ const VerifyCode = ({ email, setStep }) => {
   };
 
   const handleResend = async () => {
-    if (resendTimer > 0) return;
+    if (resendTimer > 0 || !isResponseResend) return;
     setOtp("");
     setError("");
     setResponseMessage('');
@@ -81,7 +83,7 @@ const VerifyCode = ({ email, setStep }) => {
         setResponseStatus(result.success);
         setResponseMessage(result.message);
       }
-      setResendTimer(30);
+      setResendTimer(OTP_RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       setIsResponseResend(true)
       setResponseStatus(false);
@@ -162,7 +164,7 @@ const VerifyCode = ({ email, setStep }) => {
           <button
             type="button"
             onClick={handleResend}
-            disabled={resendTimer > 0}
+            disabled={resendTimer > 0 || !isResponseResend}
             className={`font-medium ${resendTimer > 0
               ? "text-gray-400 cursor-not-allowed"
               : "text-indigo-500 hover:underline"
